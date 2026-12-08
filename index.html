@@ -120,7 +120,7 @@ const C=['var(--w)','var(--d)','var(--l)'],OC=['승','무','패'];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* 2026-12-08 사용자 요청: 위쪽은 프로토 / 승무패로 나누고, 아래 메뉴는 리뷰 · 단일 픽 · 조합. 지난 회차는 보여 주지 않음 */
 const KINDS=[['proto','프로토'],['toto','승무패']];
-const TABS=[['review','리뷰'],['single','단일 픽'],['combo','조합']];
+const TABS=[['review','리뷰'],['single','분석예상픽'],['combo','조합']];
 let P=null,kind=null,tab='review',sel={},flt='전체';const open=new Set();
 const ko=r=>Date.parse(`${r.date}T${r.time||'00:00'}:00+09:00`)||0;
 const last=R=>Math.max(...R.rows.map(ko));
@@ -129,27 +129,31 @@ const label=R=>`${R.kind==='toto'?'승무패':'프로토'} ${R.round}회차`;
 const md=d=>{const x=String(d||'').split('-');return x.length===3?`${+x[1]}/${+x[2]}`:''};
 const pickColor=x=>x.k!=null?C[x.k]:'var(--m)';
 const hitMark=(res,ok)=>res==null?'':ok?'<span class="hit y">적중</span>':'<span class="hit n">미적중</span>';
+/* 2026-12-08 사용자 요청: 승무패 복수·트리플 픽은 고른 결과를 모두 표시, 하나라도 맞으면 적중 */
+const isHit=x=>x.ks&&x.ks.length?x.ks.includes(x.res):x.k!=null&&x.res===x.k;
+const decided=x=>!x.hold&&(x.k!=null||(x.ks&&x.ks.length))&&x.res!=null;
+const pickPill=x=>x.ks&&x.ks.length?`<span class="pk">${x.ks.map(k=>`<span class="dot" style="background:${C[k]}"></span>${OC[k]}`).join(' ')}</span>`:`<span class="pk"><span class="dot" style="background:${pickColor(x)}"></span>${esc(x.pick)}</span>`;
 /* 게임별로 지금 보여 줄 회차: 진행 중인 회차(여러 개면 고를 수 있음), 없으면 가장 최근 회차 하나 */
 function list(k){const L=P.rounds.filter(r=>r.kind===k).sort((a,b)=>last(b)-last(a));const lv=L.filter(live);return lv.length?lv:L.slice(0,1);}
 function round(){const L=list(kind);return L.find(r=>r.id===sel[kind])||L[0]||null;}
-function rowCard(x){const hold=x.hold||!x.pick,ok=x.k!=null&&x.res===x.k;const n=String(x.no);
+function rowCard(x){const hold=x.hold||!x.pick,ok=isHit(x);const n=String(x.no);
  return `<div class="card rise"><span class="no${n.length>3?' long':''}">${esc(n.length<3?n.padStart(2,'0'):n)}</span><div class="mt"><b title="${esc(x.home)} vs ${esc(x.away)}">${esc(x.home)} vs ${esc(x.away)}</b><span>${esc(x.type)}${x.line?' '+esc(x.line):''} · ${esc(md(x.date))} ${esc(x.time)}${x.sure&&!hold?' · 확신':''}</span></div>`+
-  (hold?`<span class="pk hold">보류</span>`:`<span class="pk"><span class="dot" style="background:${pickColor(x)}"></span>${esc(x.pick)}</span>`)+(hold?'':hitMark(x.res,ok))+`</div>`;}
+  (hold?`<span class="pk hold">보류</span>`:pickPill(x))+(hold?'':hitMark(x.res,ok))+`</div>`;}
 const empty=t=>`<div class="wrap"><div class="empty">${esc(t)}</div></div>`;
 function vReview(R){if(!R)return empty('공개된 회차가 없습니다.');const V=R.reviews||[];
  let h=`<div class="wrap"><h2>${esc(label(R))} 리뷰</h2><p class="lead">AEGIS 분석 시스템이 경기마다 쓴 리뷰입니다. "리뷰 전체 보기"를 누르면 끝까지 읽을 수 있습니다.</p>`;
  if(!V.length)return h+`<div class="empty">이 회차의 리뷰가 아직 공개되지 않았습니다.</div></div>`;
  V.forEach(v=>{const x=R.rows.find(r=>r.i===v.i&&r.type==='승무패')||R.rows.find(r=>r.i===v.i);const n=String(v.no!=null?v.no:(x?x.no:''));const key=R.id+':'+v.i,on=open.has(key);
-  const hold=!x||x.hold||!x.pick,ok=x&&x.k!=null&&x.res===x.k;
+  const hold=!x||x.hold||!x.pick,ok=x&&isHit(x);
   h+=`<article class="rv rise"><div class="hd"><span class="no${n.length>3?' long':''}">${esc(n.length&&n.length<3?n.padStart(2,'0'):n)}</span><div class="mt"><b>${esc(v.home)} vs ${esc(v.away)}</b><span>${esc(md(v.date))} ${esc(v.time||'')}${v.league?' · '+esc(v.league):''}</span></div>`+
-   (x?(hold?`<span class="pk hold">보류</span>`:`<span class="pk"><span class="dot" style="background:${pickColor(x)}"></span>${esc(x.pick)}</span>${hitMark(x.res,ok)}`):'')+`</div>`+
+   (x?(hold?`<span class="pk hold">보류</span>`:`${pickPill(x)}${hitMark(x.res,ok)}`):'')+`</div>`+
    (v.pts&&v.pts.length?`<div class="kc"><b>핵심 체크</b><ul>${v.pts.map(q=>`<li class="${esc(q.tone||'info')}"><i aria-hidden="true">${({plus:'▲',minus:'▼',warn:'!'})[q.tone]||'·'}</i><span>${esc(q.t)}</span></li>`).join('')}</ul></div>`:'')+(v.title?`<h3>${esc(v.title)}</h3>`:'')+(v.body[0]?`<p>${esc(v.body[0])}</p>`:'')+
    (v.body.length>1?`<div class="rest"${on?'':' hidden'}>${v.body.slice(1).map(p=>`<p>${esc(p)}</p>`).join('')}</div><button class="pill ghost more" data-o="${esc(key)}" type="button" aria-expanded="${on}">${on?'접기':'리뷰 전체 보기'}</button>`:'')+`</article>`;});
  return h+`</div>`;}
 function vSingle(R){if(!R)return empty('공개된 회차가 없습니다.');
  const types=['전체',...new Set(R.rows.map(x=>x.type))];if(!types.includes(flt))flt='전체';
- const rows=R.rows.filter(x=>flt==='전체'||x.type===flt);const dec=R.rows.filter(x=>!x.hold&&x.k!=null&&x.res!=null),hit=dec.filter(x=>x.res===x.k).length;
- let h=`<div class="wrap"><h2>${esc(label(R))} 단일 픽</h2><p class="lead">게임번호 순서대로 시스템 최종 픽을 보여 줍니다. 보류는 근거가 부족해 픽을 내지 않은 게임입니다.${dec.length?` 결과가 나온 픽 ${dec.length}개 중 ${hit}개 적중.`:''}</p>`;
+ const rows=R.rows.filter(x=>flt==='전체'||x.type===flt);const dec=R.rows.filter(decided),hit=dec.filter(isHit).length;
+ let h=`<div class="wrap"><h2>${esc(label(R))} 분석예상픽</h2><p class="lead">게임번호 순서대로 AEGIS 분석 예상픽을 보여 줍니다.${R.kind==='toto'?' 승무패는 두 개(복수)·세 개(트리플)를 고른 경기도 있고, 그중 하나만 맞으면 적중입니다.':''} 보류는 근거가 부족해 픽을 내지 않은 게임입니다.${dec.length?` 결과가 나온 픽 ${dec.length}개 중 ${hit}개 적중.`:''}</p>`;
  if(R.kind==='proto'&&types.length>2)h+=`<div class="filters">${types.map(t=>`<button class="pill ${t===flt?'':'ghost'}" data-f="${esc(t)}" type="button">${esc(t)}</button>`).join('')}</div>`;
  if(R.kind==='proto'){const g={};rows.forEach(x=>{const k=`${md(x.date)} ${x.time}`;(g[k]=g[k]||[]).push(x);});h+=Object.entries(g).map(([k,L])=>`<div class="grp"><span>${esc(k)}</span><span>${L.length}게임</span></div>`+L.map(rowCard).join('')).join('');}
  else h+=rows.map(rowCard).join('');
