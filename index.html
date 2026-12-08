@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>토판아 공개 픽</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE: 절제된 모노톤 에디토리얼 — 운동 브랜드 사이트처럼 여백과 큰 글자로 말한다
+   IDEA: 스포츠 매거진의 결과 지면 + 실제 마킹지
+   PICTURE: 화면을 꽉 채우는 TOPANA PICKS 타이포와 픽 카드 목록, 검정 밴드의 선 원형 마킹
+   COLOUR and TYPE: 흰/검정 교차, 픽 구분만 작은 색 점(승 청록·무 보라·패 빨강·복수 주황) / Inter Tight + Pretendard·Noto Sans KR
+   LAYOUT: 모바일 우선 한 줄 카드, 고정 탭, 640px 본문 폭 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0c0d);--ink:light-dark(#111214,#f2f2f2);--sub:light-dark(#6b6e74,#9a9ca3);--line:light-dark(#e6e6e8,#26272a);--card:light-dark(#fff,#141416);--dk:#121214;--dkink:#f2f2f2;--dkline:#2a2b2f;--w:#00b8d4;--d:#8b5cf6;--l:#ef4058;--m:#ff9433}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+.logo{font:800 15px/1 "Inter Tight",sans-serif;display:flex;gap:7px;align-items:center}
+.logo i{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;display:inline-block;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.pill{border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:500 14px/1 inherit;padding:11px 16px;min-height:40px;cursor:pointer}
+.pill.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.hero{text-align:center;padding:26px 0 18px}
+.hero small{display:block;color:var(--sub);font-size:13px}
+.hero h1{font:800 clamp(54px,17vw,112px)/.9 "Inter Tight",sans-serif;letter-spacing:-.04em;margin:8px 0 12px}
+.meta{color:var(--sub);font-size:14px}
+.rounds{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+nav.tabs .pill{flex:none}
+section{padding:22px 0 34px}
+h2{font:700 clamp(26px,7vw,36px)/1.05 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:-.02em;margin:6px 0 4px;text-wrap:balance}
+.lead{color:var(--sub);font-size:14px;margin:0 0 16px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filters .pill{min-height:36px;padding:9px 13px;font-size:13px}
+.grp{margin:18px 0 6px;font-size:13px;color:var(--sub);display:flex;justify-content:space-between}
+.card{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px;background:var(--card)}
+.no{font:700 22px/1 "Inter Tight",sans-serif;min-width:44px;letter-spacing:-.02em}
+.no.long{font-size:17px}
+.mt{flex:1}
+.mt b{display:block;font-weight:500;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt span{font-size:12px;color:var(--sub)}
+.pk{flex:none;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:500;font-size:15px;padding:7px 13px;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.pk.hold{background:transparent;color:var(--sub);box-shadow:inset 0 0 0 1px var(--line)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.hit{font-size:12px;font-weight:700;margin-left:4px}
+.hit.y{color:var(--w)}.hit.n{color:var(--l)}
+.sure{font-size:11px;color:var(--sub)}
+.band{background:var(--dk);color:var(--dkink);position:relative;overflow:hidden}
+.band .lead,.band .grp{color:#9a9ca3}
+.band svg.deco{position:absolute;right:-60px;top:-40px;width:300px;height:300px;opacity:.5;pointer-events:none}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 18px}
+.sum div{border:1px solid var(--dkline);border-radius:14px;padding:12px}
+.sum b{display:block;font:700 22px/1.1 "Inter Tight",sans-serif;white-space:nowrap}
+.sum span{font-size:12px;color:#9a9ca3}
+.mk{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--dkline)}
+.mk .no{font-size:18px;min-width:30px}
+.mk .mt b{color:var(--dkink)}
+.cir{display:flex;gap:6px;flex:none}
+.cir i{width:34px;height:34px;border-radius:50%;border:1px solid #4a4c52;color:#6b6e74;font-style:normal;font-size:13px;display:flex;align-items:center;justify-content:center}
+.cir i.on{background:#f2f2f2;color:#121214;border-color:#f2f2f2}
+.cir i.res{box-shadow:0 0 0 2px var(--w)}
+.slip{border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;background:var(--card)}
+.slip h3{font:700 16px/1.2 "Inter Tight","Noto Sans KR",sans-serif;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
+.leg{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.leg .no{font-size:15px;min-width:44px}
+.past{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:8px;cursor:pointer;background:var(--card);width:100%;text-align:start;color:inherit;font:inherit}
+.past b{font:700 18px/1.2 "Inter Tight","Noto Sans KR",sans-serif}
+.empty{color:var(--sub);border:1px dashed var(--line);border-radius:16px;padding:22px;text-align:center;font-size:14px}
+footer{background:var(--dk);color:var(--dkink);padding:34px 0 40px}
+footer h4{font:800 clamp(26px,7vw,38px)/1 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0 0 12px}
+footer p{color:#9a9ca3;font-size:13px;margin:6px 0}
+button:focus-visible{outline:2px solid var(--w);outline-offset:2px}
+.toast{position:sticky;bottom:12px;margin:0 auto;width:max-content;max-width:90%;background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 16px;font-size:14px;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
+.rise{animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* 2026-12-08: 프로토/승무패 나눔 + 리뷰 탭 */
+.kinds{display:inline-flex;gap:4px;padding:4px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);margin-top:16px}
+.kinds .pill{min-width:104px;font-size:15px;font-weight:700}
+.kinds .pill:disabled{opacity:.35;cursor:not-allowed}
+.rv{border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:10px;background:var(--card)}
+.rv .hd{display:flex;align-items:center;gap:10px}
+.rv .hd .mt span{display:block}
+.rv h3{font:700 18px/1.35 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:-.02em;margin:12px 0 8px;text-wrap:balance}
+.rv p{margin:0 0 10px;font-size:15px;line-height:1.75;color:var(--ink)}
+.kc{margin:12px 0 4px;padding:10px 12px;border-radius:14px;background:light-dark(#f5f5f6,#1b1b1e)}
+.kc b{display:block;font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.04em;margin-bottom:4px}
+.kc ul{list-style:none;margin:0;padding:0}
+.kc li{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.5;padding:3px 0}
+.kc li i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:800;margin-top:2px;background:var(--line);color:var(--ink)}
+.kc li.plus i{background:var(--w);color:#fff}.kc li.minus i{background:var(--l);color:#fff}.kc li.warn i{background:var(--m);color:#1d0d00}
+.rv .more{margin-top:2px}
+.rv .rest[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.rise{animation:none}}
+@media(max-width:380px){.cir i{width:30px;height:30px}.no{min-width:36px;font-size:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top"><span class="logo"><i aria-hidden="true"></i>토판아</span><button class="pill" id="share" type="button">링크 복사</button></header>
+ <div class="hero"><small>AEGIS 분석 시스템 공개 픽</small><h1>TOPANA<br>PICKS</h1><div class="kinds" id="kinds" role="group" aria-label="게임 선택"></div><div class="meta" id="meta" style="margin-top:12px">불러오는 중</div><div class="rounds" id="rounds"></div></div>
+</div>
+<nav class="tabs" aria-label="보기 선택"><div class="wrap" id="tabs"></div></nav>
+<main id="main"></main>
+<div class="toast" id="toast" role="status"></div>
+<footer><div class="wrap">
+ <h4>READ THE BOARD,<br>PICK SMARTER</h4>
+ <p>토토판 읽어주는 아재 · AEGIS-DK 분석 시스템이 낸 결과만 공개합니다.</p>
+ <p>참고용 분석이며 결과를 보장하지 않습니다. 스포츠토토는 만 19세 이상만 구매할 수 있습니다.</p>
+ <p id="upd"></p>
+</div></footer>
+<script>
+{
+const C=['var(--w)','var(--d)','var(--l)'],OC=['승','무','패'];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 2026-12-08 사용자 요청: 위쪽은 프로토 / 승무패로 나누고, 아래 메뉴는 리뷰 · 단일 픽 · 조합. 지난 회차는 보여 주지 않음 */
+const KINDS=[['proto','프로토'],['toto','승무패']];
+const TABS=[['review','리뷰'],['single','단일 픽'],['combo','조합']];
+let P=null,kind=null,tab='review',sel={},flt='전체';const open=new Set();
+const ko=r=>Date.parse(`${r.date}T${r.time||'00:00'}:00+09:00`)||0;
+const last=R=>Math.max(...R.rows.map(ko));
+const live=R=>last(R)>Date.now()-3*3600e3;
+const label=R=>`${R.kind==='toto'?'승무패':'프로토'} ${R.round}회차`;
+const md=d=>{const x=String(d||'').split('-');return x.length===3?`${+x[1]}/${+x[2]}`:''};
+const pickColor=x=>x.k!=null?C[x.k]:'var(--m)';
+const hitMark=(res,ok)=>res==null?'':ok?'<span class="hit y">적중</span>':'<span class="hit n">미적중</span>';
+/* 게임별로 지금 보여 줄 회차: 진행 중인 회차(여러 개면 고를 수 있음), 없으면 가장 최근 회차 하나 */
+function list(k){const L=P.rounds.filter(r=>r.kind===k).sort((a,b)=>last(b)-last(a));const lv=L.filter(live);return lv.length?lv:L.slice(0,1);}
+function round(){const L=list(kind);return L.find(r=>r.id===sel[kind])||L[0]||null;}
+function rowCard(x){const hold=x.hold||!x.pick,ok=x.k!=null&&x.res===x.k;const n=String(x.no);
+ return `<div class="card rise"><span class="no${n.length>3?' long':''}">${esc(n.length<3?n.padStart(2,'0'):n)}</span><div class="mt"><b title="${esc(x.home)} vs ${esc(x.away)}">${esc(x.home)} vs ${esc(x.away)}</b><span>${esc(x.type)}${x.line?' '+esc(x.line):''} · ${esc(md(x.date))} ${esc(x.time)}${x.sure&&!hold?' · 확신':''}</span></div>`+
+  (hold?`<span class="pk hold">보류</span>`:`<span class="pk"><span class="dot" style="background:${pickColor(x)}"></span>${esc(x.pick)}</span>`)+(hold?'':hitMark(x.res,ok))+`</div>`;}
+const empty=t=>`<div class="wrap"><div class="empty">${esc(t)}</div></div>`;
+function vReview(R){if(!R)return empty('공개된 회차가 없습니다.');const V=R.reviews||[];
+ let h=`<div class="wrap"><h2>${esc(label(R))} 리뷰</h2><p class="lead">AEGIS 분석 시스템이 경기마다 쓴 리뷰입니다. "리뷰 전체 보기"를 누르면 끝까지 읽을 수 있습니다.</p>`;
+ if(!V.length)return h+`<div class="empty">이 회차의 리뷰가 아직 공개되지 않았습니다.</div></div>`;
+ V.forEach(v=>{const x=R.rows.find(r=>r.i===v.i&&r.type==='승무패')||R.rows.find(r=>r.i===v.i);const n=String(v.no!=null?v.no:(x?x.no:''));const key=R.id+':'+v.i,on=open.has(key);
+  const hold=!x||x.hold||!x.pick,ok=x&&x.k!=null&&x.res===x.k;
+  h+=`<article class="rv rise"><div class="hd"><span class="no${n.length>3?' long':''}">${esc(n.length&&n.length<3?n.padStart(2,'0'):n)}</span><div class="mt"><b>${esc(v.home)} vs ${esc(v.away)}</b><span>${esc(md(v.date))} ${esc(v.time||'')}${v.league?' · '+esc(v.league):''}</span></div>`+
+   (x?(hold?`<span class="pk hold">보류</span>`:`<span class="pk"><span class="dot" style="background:${pickColor(x)}"></span>${esc(x.pick)}</span>${hitMark(x.res,ok)}`):'')+`</div>`+
+   (v.pts&&v.pts.length?`<div class="kc"><b>핵심 체크</b><ul>${v.pts.map(q=>`<li class="${esc(q.tone||'info')}"><i aria-hidden="true">${({plus:'▲',minus:'▼',warn:'!'})[q.tone]||'·'}</i><span>${esc(q.t)}</span></li>`).join('')}</ul></div>`:'')+(v.title?`<h3>${esc(v.title)}</h3>`:'')+(v.body[0]?`<p>${esc(v.body[0])}</p>`:'')+
+   (v.body.length>1?`<div class="rest"${on?'':' hidden'}>${v.body.slice(1).map(p=>`<p>${esc(p)}</p>`).join('')}</div><button class="pill ghost more" data-o="${esc(key)}" type="button" aria-expanded="${on}">${on?'접기':'리뷰 전체 보기'}</button>`:'')+`</article>`;});
+ return h+`</div>`;}
+function vSingle(R){if(!R)return empty('공개된 회차가 없습니다.');
+ const types=['전체',...new Set(R.rows.map(x=>x.type))];if(!types.includes(flt))flt='전체';
+ const rows=R.rows.filter(x=>flt==='전체'||x.type===flt);const dec=R.rows.filter(x=>!x.hold&&x.k!=null&&x.res!=null),hit=dec.filter(x=>x.res===x.k).length;
+ let h=`<div class="wrap"><h2>${esc(label(R))} 단일 픽</h2><p class="lead">게임번호 순서대로 시스템 최종 픽을 보여 줍니다. 보류는 근거가 부족해 픽을 내지 않은 게임입니다.${dec.length?` 결과가 나온 픽 ${dec.length}개 중 ${hit}개 적중.`:''}</p>`;
+ if(R.kind==='proto'&&types.length>2)h+=`<div class="filters">${types.map(t=>`<button class="pill ${t===flt?'':'ghost'}" data-f="${esc(t)}" type="button">${esc(t)}</button>`).join('')}</div>`;
+ if(R.kind==='proto'){const g={};rows.forEach(x=>{const k=`${md(x.date)} ${x.time}`;(g[k]=g[k]||[]).push(x);});h+=Object.entries(g).map(([k,L])=>`<div class="grp"><span>${esc(k)}</span><span>${L.length}게임</span></div>`+L.map(rowCard).join('')).join('');}
+ else h+=rows.map(rowCard).join('');
+ return h+(rows.length?'':`<div class="empty">이 형식의 게임이 없습니다.</div>`)+`</div>`;}
+const deco=`<svg class="deco" viewBox="0 0 300 300" aria-hidden="true"><g fill="none" stroke="#f2f2f2" stroke-width="1">${[[110,120],[170,120],[140,170],[200,180]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="56"/>`).join('')}</g><g fill="#f2f2f2">${[[84,96],[196,150],[140,226],[226,214],[168,74]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3"/>`).join('')}</g></svg>`;
+function vToto(R){if(!R||!R.sheet)return`<div class="band"><div class="wrap" style="padding-block:28px">${deco}<h2>승무패 조합</h2><div class="empty" style="border-color:#2a2b2f">${R?esc(label(R))+' 마킹지가 아직 공개되지 않았습니다.':'공개된 승무패 회차가 없습니다.'}</div></div></div>`;
+ const S=R.sheet,single=S.marks.length-S.d-S.t,hits=S.marks.filter(m=>m.res!=null&&m.set.includes(m.res)).length,dec=S.marks.filter(m=>m.res!=null).length;
+ return `<div class="band"><div class="wrap" style="padding-block:28px">${deco}<h2 style="position:relative">${esc(label(R))}<br>승무패 조합</h2><p class="lead" style="position:relative">채워진 칸이 마킹입니다. 결과가 나오면 실제 결과 칸에 테두리가 생깁니다.${dec?` 결과 ${dec}경기 중 ${hits}경기 적중.`:''}</p>
+ <div class="sum" style="position:relative"><div><b>${S.n}조합</b><span>총 조합 수</span></div><div><b>${S.won.toLocaleString()}원</b><span>구매 금액</span></div><div><b>${single}·${S.d}·${S.t}</b><span>단식·더블·트리플</span></div></div>
+ ${S.marks.map(m=>`<div class="mk rise"><span class="no">${esc(String(m.no).padStart(2,'0'))}</span><div class="mt"><b>${esc(m.home)} vs ${esc(m.away)}</b></div><div class="cir">${OC.map((o,k)=>`<i class="${m.set.includes(k)?'on':''}${m.res===k?' res':''}" aria-label="${o}${m.set.includes(k)?' 마킹':''}">${o}</i>`).join('')}</div></div>`).join('')}</div></div>`;}
+function vProto(R){if(!R)return empty('공개된 프로토 회차가 없습니다.');
+ const F=R.combos||[];let h=`<div class="wrap"><h2>${esc(label(R))}<br>승부식 조합</h2><p class="lead">조합마다 들어간 게임번호·경기·게임형식·픽입니다. 모든 다리를 맞혀야 적중입니다.</p>`;
+ if(!F.length)return h+`<div class="empty">이 회차의 조합이 아직 공개되지 않았습니다.</div></div>`;
+ F.forEach(f=>f.slips.forEach((s,j)=>{const hs=s.legs.map(l=>l.hit);const st=hs.some(x=>x===0)?'<span class="hit n">미적중</span>':hs.every(x=>x===1)?'<span class="hit y">적중</span>':'';
+  h+=`<div class="slip rise"><h3><span>${esc(f.title)}${f.slips.length>1?' #'+(j+1):''}</span><span style="font-size:13px;color:var(--sub);font-weight:500">${s.n}폴더 ${st}</span></h3>${s.legs.map(l=>`<div class="leg"><span class="no">${esc(l.no)}</span><div class="mt"><b>${esc(l.tm)}</b><span>${esc(l.type)} · ${esc(md(l.date))} ${esc(l.time)}</span></div><span class="pk"><span class="dot" style="background:var(--m)"></span>${esc(l.pick)}</span>${l.hit==null?'':l.hit?'<span class="hit y">✓</span>':'<span class="hit n">✗</span>'}</div>`).join('')}</div>`;}));
+ return h+`</div>`;}
+function render(){const R=round();
+ document.getElementById('kinds').innerHTML=KINDS.map(([k,n])=>`<button class="pill ${k===kind?'':'ghost'}" data-k="${k}" type="button" aria-pressed="${k===kind}"${list(k).length?'':' disabled'}>${n}</button>`).join('');
+ document.getElementById('meta').textContent=R?`${label(R)}${R.close?' · 마감 '+R.close.slice(5).replace('-','/'):''}`:'공개된 회차가 없습니다';
+ const L=list(kind);document.getElementById('rounds').innerHTML=L.length>1?L.map(r=>`<button class="pill ${R&&r.id===R.id?'':'ghost'}" data-r="${esc(r.id)}" type="button">${esc(r.round)}회차</button>`).join(''):'';
+ document.getElementById('tabs').innerHTML=TABS.map(([k,n])=>`<button class="pill ${k===tab?'':'ghost'}" data-t="${k}" type="button">${n}</button>`).join('');
+ const M=document.getElementById('main');M.innerHTML=`<section>${tab==='review'?vReview(R):tab==='single'?vSingle(R):(kind==='toto'?vToto(R):vProto(R))}</section>`;
+ if(tab==='combo'&&kind==='toto')M.querySelector('section').style.padding='0';}
+function hash(){try{history.replaceState(null,'','#'+kind+'-'+tab);}catch(e){}}
+function go(t){tab=t;hash();render();window.scrollTo({top:document.querySelector('nav.tabs').offsetTop,behavior:'smooth'});}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.t)go(b.dataset.t);
+ else if(b.dataset.k){kind=b.dataset.k;flt='전체';hash();render();}
+ else if(b.dataset.r){sel[kind]=b.dataset.r;render();}
+ else if(b.dataset.f){flt=b.dataset.f;render();}
+ else if(b.dataset.o){const k=b.dataset.o;open.has(k)?open.delete(k):open.add(k);const a=b.closest('article'),r=a&&a.querySelector('.rest');if(r){r.hidden=!open.has(k);b.textContent=open.has(k)?'접기':'리뷰 전체 보기';b.setAttribute('aria-expanded',String(open.has(k)));}}
+ else if(b.id==='share'){const T=document.getElementById('toast');navigator.clipboard.writeText(location.href).then(()=>{T.textContent='링크를 복사했습니다';},()=>{T.textContent='주소창의 링크를 길게 눌러 복사해 주세요';}).finally(()=>{T.classList.add('on');setTimeout(()=>T.classList.remove('on'),1800);});}});
+function fromHash(){const [k,t]=location.hash.slice(1).split('-');if(KINDS.some(x=>x[0]===k)&&list(k).length)kind=k;if(TABS.some(x=>x[0]===t))tab=t;}
+window.addEventListener('hashchange',()=>{fromHash();render();});
+fetch('data/picks.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{P=d;P.rounds=(P.rounds||[]).filter(r=>r.rows&&r.rows.length);
+ /* 처음에는 진행 중인 회차가 있는 쪽, 둘 다 있으면 마감이 가까운 쪽 */
+ const lv=P.rounds.filter(live).sort((a,b)=>last(a)-last(b));kind=(lv[0]||P.rounds[0]||{kind:'proto'}).kind;fromHash();
+ try{document.getElementById('upd').textContent='최종 업데이트 '+new Date(P.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){}render();})
+ .catch(()=>{document.getElementById('meta').textContent='픽 자료를 불러오지 못했습니다';document.getElementById('main').innerHTML='<section><div class="wrap"><div class="empty">잠시 후 다시 열어 주세요.</div></div></section>';});
+}
+</script>
+</body>
+</html>
