@@ -96,6 +96,58 @@ button:focus-visible{outline:2px solid var(--w);outline-offset:2px}
 .kc li.plus i{background:var(--w);color:#fff}.kc li.minus i{background:var(--l);color:#fff}.kc li.warn i{background:var(--m);color:#1d0d00}
 .rv .more{margin-top:2px}
 .rv .rest[hidden]{display:none}
+
+/* 2026-12-16 사용자 요청: 리뷰 탭에 AEGIS 시스템 정보(예상 스코어·선발 FW·MF 골·도움·우위 비교) + 분석예상픽을 경기 하나에 모아 보기 */
+.sys{margin:12px 0 4px;border-radius:14px;padding:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.sys>b{display:block;font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.04em;margin-bottom:8px}
+.xg{display:flex;align-items:baseline;justify-content:center;gap:10px;font-size:13px;color:var(--sub)}
+.xg strong{font:800 30px/1 "Inter Tight",sans-serif;color:var(--ink);letter-spacing:-.02em}
+.ga{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);align-items:center;text-align:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.ga .cap{grid-column:1/-1;font-size:12px;color:var(--sub);margin-bottom:4px}
+.ga .tm{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ga .v{font:700 17px/1.3 "Inter Tight","Noto Sans KR",sans-serif}
+.adv{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.adv .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.adv .bar{display:flex;gap:2px;width:96px;height:8px;border-radius:9px;overflow:hidden}.adv .bar i{display:block}
+.adv .sc{font:800 17px/1 "Inter Tight",sans-serif}.adv .ld{font-size:13px;font-weight:700}
+.adv .dw{font-size:12px;font-weight:700;color:#fff;background:var(--d);border-radius:999px;padding:3px 9px}
+.adv .gs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.adv .gh{font-size:12px;font-weight:700;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adv .cs{display:flex;flex-wrap:wrap;gap:4px}.adv .c{font-size:12px;border-radius:999px;padding:2px 8px;box-shadow:inset 0 0 0 1px currentColor}
+.adv details{margin-top:8px}.adv summary{cursor:pointer;font-size:13px;color:var(--sub)}
+.adv .r{display:grid;grid-template-columns:86px minmax(0,1fr);gap:4px 10px;font-size:13px;padding:6px 0;border-top:1px solid var(--line)}
+.adv .r b{font-weight:700}.adv .r span{grid-column:2;color:var(--sub)}
+.mc{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px;background:var(--card)}
+.mc .mh{display:flex;align-items:center;gap:10px}
+.mc .mh .cnt{font-size:12px;color:var(--sub);flex:none}
+.gl{display:flex;align-items:center;gap:10px;padding:8px 0 0;margin-top:8px;border-top:1px solid var(--line)}
+.gl .gno{font:700 15px/1 "Inter Tight",sans-serif;min-width:40px}
+.gl .gty{flex:1;font-size:13px;color:var(--sub)}
+@media(max-width:380px){.adv .gs{grid-template-columns:1fr}}
+
+/* 2026-12-16 사용자 요청: 바깥 라인을 눈에 띄는 색으로 — 기본 초록, 미적중이 나온 경기는 빨강, 픽 타원은 픽 색으로 테두리 · 누르거나 올리면 빛남 */
+:root{--g:light-dark(#0aa85a,#2bff88);--r:light-dark(#e0193f,#ff3b5c)}
+.card,.mc,.rv,.slip,.past{border:1.5px solid color-mix(in srgb,var(--g) 75%,transparent)!important;transition:transform .18s ease,box-shadow .2s ease,border-color .2s}
+.card.miss,.mc.miss,.rv.miss{border-color:var(--r)!important}
+.card.hitok,.mc.hitok,.rv.hitok{box-shadow:0 0 0 1px var(--g),0 0 18px -6px var(--g)}
+@media(hover:hover){.card:hover,.mc:hover,.rv:hover,.slip:hover,.past:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--g),0 8px 26px -8px var(--g)}
+ .card.miss:hover,.mc.miss:hover,.rv.miss:hover{box-shadow:0 0 0 1px var(--r),0 8px 26px -8px var(--r)}}
+.card:active,.mc:active,.slip:active{transform:scale(.99)}
+.mc .gl{border-top-color:color-mix(in srgb,var(--g) 25%,var(--line))}
+.pk{box-shadow:0 0 0 2px var(--pc,var(--g)),0 0 12px -3px var(--pc,var(--g))!important;transition:box-shadow .2s,transform .2s}
+.pk.hold{box-shadow:inset 0 0 0 1.5px var(--sub)!important}
+@media(hover:hover){.pk:not(.hold):hover{transform:scale(1.06);box-shadow:0 0 0 2px var(--pc,var(--g)),0 0 18px 0 var(--pc,var(--g))!important}}
+.sys{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--w) 70%,transparent)!important;background:color-mix(in srgb,var(--w) 5%,transparent)}
+.kc{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--m) 65%,transparent)}
+.adv .c{box-shadow:inset 0 0 0 1.5px currentColor}
+nav.tabs .pill:not(.ghost),.kinds .pill:not(.ghost),.rounds .pill:not(.ghost),.filters .pill:not(.ghost){background:var(--g);color:#04110a;box-shadow:0 0 14px -4px var(--g)}
+nav.tabs .pill.ghost,.kinds .pill.ghost,.filters .pill.ghost{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--g) 55%,transparent)}
+.kinds{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--g) 60%,transparent)}
+.rv .more{box-shadow:inset 0 0 0 1.5px var(--g)!important;color:var(--g)}
+.mk{border-top-color:#2bff8840}.cir i.on{box-shadow:0 0 0 2px var(--g),0 0 10px -2px var(--g)}
+.empty{border-color:color-mix(in srgb,var(--g) 55%,transparent)}
+.live{animation:glow 2.4s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 0 1px var(--g),0 0 22px -6px var(--g)}}
+@media(prefers-reduced-motion:reduce){.live{animation:none}.card,.mc,.rv,.pk{transition:none}}
 @media(prefers-reduced-motion:reduce){.rise{animation:none}}
 @media(max-width:380px){.cir i{width:30px;height:30px}.no{min-width:36px;font-size:19px}}
 </style>
@@ -132,30 +184,50 @@ const hitMark=(res,ok)=>res==null?'':ok?'<span class="hit y">적중</span>':'<sp
 /* 2026-12-08 사용자 요청: 승무패 복수·트리플 픽은 고른 결과를 모두 표시, 하나라도 맞으면 적중 */
 const isHit=x=>x.ks&&x.ks.length?x.ks.includes(x.res):x.k!=null&&x.res===x.k;
 const decided=x=>!x.hold&&(x.k!=null||(x.ks&&x.ks.length))&&x.res!=null;
-const pickPill=x=>x.ks&&x.ks.length?`<span class="pk">${x.ks.map(k=>`<span class="dot" style="background:${C[k]}"></span>${OC[k]}`).join(' ')}</span>`:`<span class="pk"><span class="dot" style="background:${pickColor(x)}"></span>${esc(x.pick)}</span>`;
+const pickPill=x=>x.ks&&x.ks.length?`<span class="pk" style="--pc:var(--m)">${x.ks.map(k=>`<span class="dot" style="background:${C[k]}"></span>${OC[k]}`).join(' ')}</span>`:`<span class="pk" style="--pc:${pickColor(x)}"><span class="dot" style="background:${pickColor(x)}"></span>${esc(x.pick)}</span>`;
 /* 게임별로 지금 보여 줄 회차: 진행 중인 회차(여러 개면 고를 수 있음), 없으면 가장 최근 회차 하나 */
 function list(k){const L=P.rounds.filter(r=>r.kind===k).sort((a,b)=>last(b)-last(a));const lv=L.filter(live);return lv.length?lv:L.slice(0,1);}
 function round(){const L=list(kind);return L.find(r=>r.id===sel[kind])||L[0]||null;}
 function rowCard(x){const hold=x.hold||!x.pick,ok=isHit(x);const n=String(x.no);
- return `<div class="card rise"><span class="no${n.length>3?' long':''}">${esc(n.length<3?n.padStart(2,'0'):n)}</span><div class="mt"><b title="${esc(x.home)} vs ${esc(x.away)}">${esc(x.home)} vs ${esc(x.away)}</b><span>${esc(x.type)}${x.line?' '+esc(x.line):''} · ${esc(md(x.date))} ${esc(x.time)}${x.sure&&!hold?' · 확신':''}</span></div>`+
+ return `<div class="card rise${stCls([x])}"><span class="no${n.length>3?' long':''}">${esc(n.length<3?n.padStart(2,'0'):n)}</span><div class="mt"><b title="${esc(x.home)} vs ${esc(x.away)}">${esc(x.home)} vs ${esc(x.away)}</b><span>${esc(x.type)}${x.line?' '+esc(x.line):''} · ${esc(md(x.date))} ${esc(x.time)}${x.sure&&!hold?' · 확신':''}</span></div>`+
   (hold?`<span class="pk hold">보류</span>`:pickPill(x))+(hold?'':hitMark(x.res,ok))+`</div>`;}
+/* 2026-12-16 사용자 요청: 한 경기의 승무패·핸디·언더오버 픽을 카드 하나에 */
+function matchCard(e){const x=e.L[0],srt=[...e.L].sort((a,b)=>(+a.no||0)-(+b.no||0));
+ return `<div class="mc rise${stCls(e.L)}"><div class="mh"><div class="mt"><b title="${esc(x.home)} vs ${esc(x.away)}">${esc(x.home)} vs ${esc(x.away)}</b><span>${x.league?esc(x.league)+' · ':''}${esc(md(x.date))} ${esc(x.time)}</span></div><span class="cnt">${srt.length}게임</span></div>`+
+  srt.map(y=>{const hold=y.hold||!y.pick,ok=isHit(y);return`<div class="gl"><span class="gno">${esc(y.no)}</span><span class="gty">${esc(y.type)}${y.line?' '+esc(y.line):''}${y.sure&&!hold?' · 확신':''}</span>${hold?'<span class="pk hold">보류</span>':pickPill(y)+hitMark(y.res,ok)}</div>`;}).join('')+`</div>`;}
+const stCls=L=>{const D=L.filter(decided);if(!D.length)return L.some(y=>ko(y)<=Date.now()&&ko(y)>Date.now()-3*3600e3)?' live':'';return D.some(y=>!isHit(y))?' miss':D.length===L.filter(y=>!y.hold&&y.pick).length?' hitok':'';};
 const empty=t=>`<div class="wrap"><div class="empty">${esc(t)}</div></div>`;
-function vReview(R){if(!R)return empty('공개된 회차가 없습니다.');const V=R.reviews||[];
- let h=`<div class="wrap"><h2>${esc(label(R))} 리뷰</h2><p class="lead">AEGIS 분석 시스템이 경기마다 쓴 리뷰입니다. "리뷰 전체 보기"를 누르면 끝까지 읽을 수 있습니다.</p>`;
- if(!V.length)return h+`<div class="empty">이 회차의 리뷰가 아직 공개되지 않았습니다.</div></div>`;
- V.forEach(v=>{const x=R.rows.find(r=>r.i===v.i&&r.type==='승무패')||R.rows.find(r=>r.i===v.i);const n=String(v.no!=null?v.no:(x?x.no:''));const key=R.id+':'+v.i,on=open.has(key);
-  const hold=!x||x.hold||!x.pick,ok=x&&isHit(x);
-  h+=`<article class="rv rise"><div class="hd"><span class="no${n.length>3?' long':''}">${esc(n.length&&n.length<3?n.padStart(2,'0'):n)}</span><div class="mt"><b>${esc(v.home)} vs ${esc(v.away)}</b><span>${esc(md(v.date))} ${esc(v.time||'')}${v.league?' · '+esc(v.league):''}</span></div>`+
-   (x?(hold?`<span class="pk hold">보류</span>`:`${pickPill(x)}${hitMark(x.res,ok)}`):'')+`</div>`+
-   (v.pts&&v.pts.length?`<div class="kc"><b>핵심 체크</b><ul>${v.pts.map(q=>`<li class="${esc(q.tone||'info')}"><i aria-hidden="true">${({plus:'▲',minus:'▼',warn:'!'})[q.tone]||'·'}</i><span>${esc(q.t)}</span></li>`).join('')}</ul></div>`:'')+(v.title?`<h3>${esc(v.title)}</h3>`:'')+(v.body[0]?`<p>${esc(v.body[0])}</p>`:'')+
-   (v.body.length>1?`<div class="rest"${on?'':' hidden'}>${v.body.slice(1).map(p=>`<p>${esc(p)}</p>`).join('')}</div><button class="pill ghost more" data-o="${esc(key)}" type="button" aria-expanded="${on}">${on?'접기':'리뷰 전체 보기'}</button>`:'')+`</article>`;});
+function sysBlock(R,i,home,away){const S=(R.sys||[]).find(x=>x.i===i);if(!S)return'';const H='var(--w)',A='var(--l)',D='var(--d)',E='var(--sub)';let h=`<div class="sys"><b>AEGIS 시스템 분석</b>`;
+ if(S.xg)h+=`<div class="xg">예상 스코어 <strong>${esc(S.xg[0].toFixed(1))} : ${esc(S.xg[1].toFixed(1))}</strong></div>`;
+ if(S.ga)h+=`<div class="ga"><div class="cap">선발 FW·MF 시즌 골·도움 합계</div><div><div class="tm" style="color:${H}">${esc(home)}</div><div class="v">골 ${esc(S.ga.h[0])} · 도움 ${esc(S.ga.h[1])}</div></div><span style="color:var(--sub)">:</span><div><div class="tm" style="color:${A}">${esc(away)}</div><div class="v">골 ${esc(S.ga.a[0])} · 도움 ${esc(S.ga.a[1])}</div></div></div>`;
+ const a=S.adv;if(a&&a.R&&a.R.length){const lead=a.nH-a.nA,ld=Math.abs(lead)<2?'팽팽':`${lead>0?home:away} 쪽 우세`,lc=Math.abs(lead)<2?E:lead>0?H:A;
+  const grp=(k,nm,col)=>{const L=a.R.filter(x=>k==='='?(x.side==='='||x.side==='D'):x.side===k);return`<div><div class="gh" style="color:${col}">${esc(nm)} ${L.length}</div><div class="cs">${L.length?L.map(x=>`<span class="c" style="color:${x.side==='D'?D:col}">${x.side==='D'?'! ':''}${esc(x.n)}</span>`).join(''):'<span style="color:var(--sub);font-size:12px">—</span>'}</div></div>`;};
+  h+=`<div class="adv"><div class="top"><b style="font-size:13px">우위 비교</b><span class="bar"><i style="flex:${a.nH||.001};background:${H}"></i><i style="flex:${a.nE||.001};background:var(--line)"></i><i style="flex:${a.nA||.001};background:${A}"></i></span><span class="sc"><span style="color:${H}">${a.nH}</span> : <span style="color:${A}">${a.nA}</span></span><span class="ld" style="color:${lc}">${esc(ld)}</span>${a.dw?'<span class="dw">무승부 배당 경고</span>':''}</div>
+   <div class="gs">${grp('H',home+' 우위',H)}${grp('=','비슷·무',E)}${grp('A',away+' 우위',A)}</div>
+   <details><summary>항목별로 보기</summary>${a.R.map(x=>`<div class="r"><b style="color:${x.side==='H'?H:x.side==='A'?A:x.side==='D'?D:E}">${x.side==='H'?esc(home):x.side==='A'?esc(away):x.side==='D'?'무승부 쪽':'비슷'}</b><b>${esc(x.n)}</b><span>${esc(x.t)}</span></div>`).join('')}</details></div>`;}
+ return h+`</div>`;}
+function vReview(R){if(!R)return empty('공개된 회차가 없습니다.');const V=R.reviews||[],SY=R.sys||[];
+ let h=`<div class="wrap"><h2>${esc(label(R))} 리뷰</h2><p class="lead">AEGIS 분석 시스템이 경기마다 정리한 예상 스코어, 선발 공격진 골·도움, 두 팀 우위 비교와 리뷰입니다. "리뷰 전체 보기"를 누르면 끝까지 읽을 수 있습니다.</p>`;
+ const ids=[...new Set([...V.map(v=>v.i),...SY.map(x=>x.i)])];
+ if(!ids.length)return h+`<div class="empty">이 회차의 리뷰가 아직 공개되지 않았습니다.</div></div>`;
+ const fr=i=>R.rows.find(r=>r.i===i&&r.type==='승무패')||R.rows.find(r=>r.i===i);
+ ids.sort((a,b)=>{const x=fr(a),y=fr(b);return(x&&y?(ko(x)-ko(y))||((+x.no||0)-(+y.no||0)):0)||a-b;});
+ ids.forEach(i=>{const v=V.find(z=>z.i===i)||null,x=fr(i);if(!v&&!x)return;const home=v?v.home:x.home,away=v?v.away:x.away,date=v?v.date:x.date,time=v?v.time:x.time,league=v?v.league:x.league;
+  const n=String(v&&v.no!=null?v.no:(x?x.no:''));const key=R.id+':'+i,on=open.has(key);const hold=!x||x.hold||!x.pick,ok=x&&isHit(x);
+  h+=`<article class="rv rise${stCls(R.rows.filter(r=>r.i===i))}"><div class="hd"><span class="no${n.length>3?' long':''}">${esc(n.length&&n.length<3?n.padStart(2,'0'):n)}</span><div class="mt"><b>${esc(home)} vs ${esc(away)}</b><span>${esc(md(date))} ${esc(time||'')}${league?' · '+esc(league):''}</span></div>`+
+   (x?(hold?`<span class="pk hold">보류</span>`:`${pickPill(x)}${hitMark(x.res,ok)}`):'')+`</div>`+sysBlock(R,i,home,away);
+  if(v){h+=(v.pts&&v.pts.length?`<div class="kc"><b>핵심 체크</b><ul>${v.pts.map(q=>`<li class="${esc(q.tone||'info')}"><i aria-hidden="true">${({plus:'▲',minus:'▼',warn:'!'})[q.tone]||'·'}</i><span>${esc(q.t)}</span></li>`).join('')}</ul></div>`:'')+(v.title?`<h3>${esc(v.title)}</h3>`:'')+(v.body[0]?`<p>${esc(v.body[0])}</p>`:'')+
+   (v.body.length>1?`<div class="rest"${on?'':' hidden'}>${v.body.slice(1).map(p=>`<p>${esc(p)}</p>`).join('')}</div><button class="pill ghost more" data-o="${esc(key)}" type="button" aria-expanded="${on}">${on?'접기':'리뷰 전체 보기'}</button>`:'');}
+  h+=`</article>`;});
  return h+`</div>`;}
 function vSingle(R){if(!R)return empty('공개된 회차가 없습니다.');
  const types=['전체',...new Set(R.rows.map(x=>x.type))];if(!types.includes(flt))flt='전체';
  const rows=R.rows.filter(x=>flt==='전체'||x.type===flt);const dec=R.rows.filter(decided),hit=dec.filter(isHit).length;
- let h=`<div class="wrap"><h2>${esc(label(R))} 분석예상픽</h2><p class="lead">게임번호 순서대로 AEGIS 분석 예상픽을 보여 줍니다.${R.kind==='toto'?' 승무패는 두 개(복수)·세 개(트리플)를 고른 경기도 있고, 그중 하나만 맞으면 적중입니다.':''} 보류는 근거가 부족해 픽을 내지 않은 게임입니다.${dec.length?` 결과가 나온 픽 ${dec.length}개 중 ${hit}개 적중.`:''}</p>`;
+ let h=`<div class="wrap"><h2>${esc(label(R))} 분석예상픽</h2><p class="lead">${R.kind==='proto'?'경기마다 승무패·핸디캡·언더오버 픽을 한 카드에 모아 보여 줍니다.':'게임번호 순서대로 AEGIS 분석 예상픽을 보여 줍니다.'}${R.kind==='toto'?' 승무패는 두 개(복수)·세 개(트리플)를 고른 경기도 있고, 그중 하나만 맞으면 적중입니다.':''} 보류는 근거가 부족해 픽을 내지 않은 게임입니다.${dec.length?` 결과가 나온 픽 ${dec.length}개 중 ${hit}개 적중.`:''}</p>`;
  if(R.kind==='proto'&&types.length>2)h+=`<div class="filters">${types.map(t=>`<button class="pill ${t===flt?'':'ghost'}" data-f="${esc(t)}" type="button">${esc(t)}</button>`).join('')}</div>`;
- if(R.kind==='proto'){const g={};rows.forEach(x=>{const k=`${md(x.date)} ${x.time}`;(g[k]=g[k]||[]).push(x);});h+=Object.entries(g).map(([k,L])=>`<div class="grp"><span>${esc(k)}</span><span>${L.length}게임</span></div>`+L.map(rowCard).join('')).join('');}
+ if(R.kind==='proto'){const g={};rows.forEach(x=>{const k=`${md(x.date)} ${x.time}`;(g[k]=g[k]||[]).push(x);});
+  h+=Object.entries(g).map(([k,L])=>{const M=[];L.forEach(x=>{let e=M.find(z=>z.i===x.i);if(!e){e={i:x.i,L:[]};M.push(e);}e.L.push(x);});
+   return`<div class="grp"><span>${esc(k)}</span><span>${M.length}경기 · ${L.length}게임</span></div>`+M.map(matchCard).join('');}).join('');}
  else h+=rows.map(rowCard).join('');
  return h+(rows.length?'':`<div class="empty">이 형식의 게임이 없습니다.</div>`)+`</div>`;}
 const deco=`<svg class="deco" viewBox="0 0 300 300" aria-hidden="true"><g fill="none" stroke="#f2f2f2" stroke-width="1">${[[110,120],[170,120],[140,170],[200,180]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="56"/>`).join('')}</g><g fill="#f2f2f2">${[[84,96],[196,150],[140,226],[226,214],[168,74]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3"/>`).join('')}</g></svg>`;
