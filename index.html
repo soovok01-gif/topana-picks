@@ -166,6 +166,47 @@ nav.tabs .pill.ghost,.kinds .pill.ghost,.filters .pill.ghost{box-shadow:inset 0 
 .gate.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .unl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub);margin:0 0 12px;padding:10px 14px;border-radius:999px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--d) 55%,transparent)}
 .unl button{background:none;border:0;color:var(--d);font:700 13px/1 inherit;cursor:pointer;padding:6px}
+
+/* 2026-12-16 사용자 요청: 사이트 전체 잠금 — 입장 코드를 넣어야 픽·조합·리뷰 전부가 열림(자료 전체가 코드로 암호화되어 코드 없이는 읽을 수 없음). 잠긴 화면에는 이용권 안내 카드 */
+body.locked nav.tabs,body.locked #kinds,body.locked #rounds{display:none}
+.lockv{padding-block:8px 40px}
+.lhead{text-align:center;margin:4px 0 18px}
+.lbadge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#fff;background:var(--d);border-radius:999px;padding:6px 14px;box-shadow:0 0 18px -4px var(--d)}
+.lhead h2{margin:12px 0 6px;font-size:clamp(24px,6.4vw,32px)}
+.lhead p{margin:0;color:var(--sub);font-size:14px}
+.ticket{position:relative;border-radius:24px;overflow:hidden;color:#f2f2f2;background:radial-gradient(120% 90% at 100% 0%,#3b1d7a 0%,transparent 55%),radial-gradient(90% 80% at 0% 100%,#0b4d2e 0%,transparent 55%),#0d0d10;border:1.5px solid #8b5cf6;box-shadow:0 0 0 1px #2bff8833,0 18px 50px -18px #8b5cf6;margin:0 auto 16px;max-width:520px}
+.ticket::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 3px);pointer-events:none}
+.tk-top{padding:22px 22px 18px;position:relative}
+.tk-brand{display:flex;justify-content:space-between;align-items:center;font:800 13px/1 "Inter Tight",sans-serif;letter-spacing:.16em;color:#2bff88}
+.tk-brand i{font-style:normal;font-size:11px;letter-spacing:.06em;color:#c4b5fd;border:1px solid #8b5cf680;border-radius:999px;padding:4px 9px}
+.tk-name{margin:16px 0 2px;font:800 clamp(24px,6.6vw,30px)/1.15 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:-.02em}
+.tk-sub{font-size:13px;color:#a1a1aa}
+.tk-price{display:flex;align-items:baseline;gap:6px;margin-top:14px}
+.tk-price b{font:800 clamp(44px,13vw,60px)/1 "Inter Tight",sans-serif;letter-spacing:-.03em;background:linear-gradient(90deg,#2bff88,#00e5ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #2bff8855)}
+.tk-price span{font-size:18px;font-weight:700}
+.tk-price em{font-style:normal;font-size:13px;color:#a1a1aa;margin-left:4px}
+.tk-cut{position:relative;height:0;border-top:2px dashed #ffffff2e;margin:0 18px}
+.tk-cut::before,.tk-cut::after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:1.5px solid #8b5cf6}
+.tk-cut::before{left:-32px}.tk-cut::after{right:-32px}
+.tk-bot{padding:18px 22px 22px;position:relative;display:grid;gap:10px}
+.tk-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.tk-row span{color:#a1a1aa;flex:none}
+.tk-row b{font-weight:700;text-align:right}
+.tk-acct{display:flex;align-items:center;gap:8px;justify-content:space-between;background:#ffffff0d;border:1px solid #ffffff1f;border-radius:14px;padding:12px 14px}
+.tk-acct div{display:grid;gap:2px}.tk-acct small{font-size:12px;color:#a1a1aa}
+.tk-acct strong{font:800 clamp(17px,5vw,21px)/1.2 "Inter Tight",sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.tk-copy{flex:none;border:0;border-radius:999px;background:#2bff88;color:#04110a;font:700 13px/1 inherit;padding:10px 14px;min-height:38px;cursor:pointer;box-shadow:0 0 14px -4px #2bff88}
+.tk-step{display:flex;align-items:center;gap:8px;font-size:14px;color:#e4e4e7}
+.tk-step i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:#8b5cf6;color:#fff}
+.tk-btns{display:grid;grid-template-columns:1fr;gap:8px;margin-top:4px}
+.tk-btns a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:999px;text-decoration:none;font-weight:700;font-size:14px}
+.tk-btns a.sms{background:#8b5cf6;color:#fff;box-shadow:0 0 16px -4px #8b5cf6}
+.tk-btns a.tel{color:#f2f2f2;box-shadow:inset 0 0 0 1.5px #ffffff40}
+.tk-cs{text-align:center;font-size:13px;color:#a1a1aa}
+.tk-cs b{color:#f2f2f2;font-variant-numeric:tabular-nums}
+.ul-note{display:inline-flex;gap:6px;align-items:center}.ul-note button{background:none;border:0;color:var(--d);font:700 13px/1 inherit;cursor:pointer;padding:4px}
+.gate.site{max-width:520px;margin:0 auto 12px}
+@media(max-width:360px){.tk-btns{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.rise{animation:none}}
 @media(max-width:380px){.cir i{width:30px;height:30px}.no{min-width:36px;font-size:19px}}
 </style>
@@ -238,6 +279,27 @@ async function unlockAll(code,quiet){code=String(code||'').trim();if(!code)retur
 function lockCard(R,x){const n=String(x.no==null?'':x.no);const r=R.rows.find(y=>y.i===x.i&&y.type==='승무패')||R.rows.find(y=>y.i===x.i);const hold=!r||r.hold||!r.pick;
  return `<div class="lk rise"><div class="hd"><span class="no${n.length>3?' long':''}">${esc(n.length&&n.length<3?n.padStart(2,'0'):n)}</span><div class="mt"><b>${esc(x.home)} vs ${esc(x.away)}</b><span>${esc(md(x.date))} ${esc(x.time||'')}${x.league?' · '+esc(x.league):''}</span></div>${r?(hold?'<span class="pk hold">보류</span>':pickPill(r)):''}</div><div class="fog" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="tag">🔒 코드 회원 공개</span></div>`;}
 function gateBox(R){return `<div class="gate rise${LK.err?' shake':''}" id="gate"><h3>🔒 나머지 ${R.lock.items.length}경기 리뷰는 코드 회원 전용</h3><p>앞의 2경기는 맛보기로 공개합니다. 받은 입장 코드를 넣으면 이 회차의 모든 경기 리뷰와 AEGIS 시스템 분석이 열립니다.</p><form id="gf"><input id="gc" type="password" autocomplete="off" placeholder="입장 코드" aria-label="입장 코드"><button class="pill" type="submit">열기</button></form><div class="err" role="alert">${esc(LK.err)}</div></div>`;}
+/* 사이트 전체 잠금: 자료가 잠겨 오면 이용권 안내와 코드 입력만 보여 줌. 맞는 코드면 전체를 풀어 평소 화면 그대로. 코드는 이 브라우저에 기억 */
+/* 기본값 — 실제 값은 AEGIS 공개 탭에서 바꿔 보낸 picks.json 의 pass 를 씀 */
+const PASS={name:'1달 토판아 픽스 이용권',price:'10,000',bank:'스타뱅크',acct:'110-2422-52425',holder:'토판아',cs:'010-8888-8888'};
+async function unlockSite(code,quiet){code=String(code||'').trim();if(!code||!P.lock)return false;const L=P.lock,C=crypto.subtle,enc=new TextEncoder();
+ try{const base=await C.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
+  const key=await C.deriveKey({name:'PBKDF2',salt:ub(L.salt),iterations:L.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const d=JSON.parse(new TextDecoder().decode(await C.decrypt({name:'AES-GCM',iv:ub(L.iv)},key,ub(L.ct))));
+  P.rounds=(d.rounds||[]).filter(r=>r.rows&&r.rows.length);P._open=true;LK.err='';pickKind();try{localStorage.setItem('tp_code',code);}catch(e){}return true;}
+ catch(e){if(quiet){try{localStorage.removeItem('tp_code');}catch(x){}}else LK.err='코드가 맞지 않습니다. 받은 코드를 다시 확인해 주세요.';return false;}}
+const locked=()=>!!(P&&P.lock&&!P._open);
+function vLocked(){const Q=Object.assign({},PASS,P.pass||{});const tel=Q.cs.replace(/\D/g,'');
+ return `<div class="wrap lockv"><div class="lhead rise"><span class="lbadge">🔒 코드 회원 전용</span><h2>입장 코드를 넣어야<br>모든 내용이 열립니다</h2><p>분석예상픽 · 조합 · 리뷰 · AEGIS 시스템 분석 전부가<br>이용권 회원에게만 공개됩니다.</p></div>
+ <div class="ticket rise" role="img" aria-label="${esc(Q.name)} ${esc(Q.price)}원 안내"><div class="tk-top"><div class="tk-brand">TOPANA PICKS PASS<i>AEGIS-DK</i></div><div class="tk-name">${esc(Q.name)}</div><div class="tk-sub">결제 후 받은 입장 코드로 사이트 전체 이용</div><div class="tk-price"><b>${esc(Q.price)}</b><span>원</span><em>/ 1개월</em></div></div>
+ <div class="tk-cut" aria-hidden="true"></div>
+ <div class="tk-bot"><div class="tk-acct"><div><small>입금 계좌 · ${esc(Q.bank)}</small><strong>${esc(Q.acct)}</strong></div><button class="tk-copy" type="button" data-cp="${esc(Q.acct)}">계좌 복사</button></div>
+  <div class="tk-row"><span>예금주</span><b>${esc(Q.holder)}</b></div>
+  <div class="tk-step"><i>1</i>위 계좌로 ${esc(Q.price)}원 입금</div><div class="tk-step"><i>2</i>입금 후 문자 주세요</div><div class="tk-step"><i>3</i>문자로 받은 입장 코드를 아래에 입력</div>
+  <div class="tk-btns"><a class="sms" href="sms:${tel}">📩 입금 문자 보내기</a></div>
+  <div class="tk-cs">고객센터 <b>${esc(Q.cs)}</b></div></div></div>
+ <div class="gate site rise${LK.err?' shake':''}"><h3>🔑 입장 코드 입력</h3><p>코드를 받으셨다면 넣고 열기를 누르세요. 한 번 열면 이 기기에서는 다시 넣지 않아도 됩니다.</p><form id="gf"><input id="gc" type="password" autocomplete="off" placeholder="입장 코드" aria-label="입장 코드"><button class="pill" type="submit">열기</button></form><div class="err" role="alert">${esc(LK.err)}</div></div></div>`;}
+function pickKind(){const lv=P.rounds.filter(live).sort((a,b)=>last(a)-last(b));kind=(lv[0]||P.rounds[0]||{kind:'proto'}).kind;fromHash();}
 function vReview(R){if(!R)return empty('공개된 회차가 없습니다.');const V=R.reviews||[],SY=R.sys||[];
  let h=`<div class="wrap"><h2>${esc(label(R))} 리뷰</h2><p class="lead">AEGIS 분석 시스템이 경기마다 정리한 예상 스코어, 선발 공격진 골·도움, 두 팀 우위 비교와 리뷰입니다. "리뷰 전체 보기"를 누르면 끝까지 읽을 수 있습니다.${R.lock?' 앞의 2경기는 누구나, 나머지는 입장 코드가 있으면 볼 수 있습니다.':''}</p>`;
  const ids=[...new Set([...V.map(v=>v.i),...SY.map(x=>x.i)])];
@@ -276,17 +338,20 @@ function vProto(R){if(!R)return empty('공개된 프로토 회차가 없습니�
  F.forEach(f=>f.slips.forEach((s,j)=>{const hs=s.legs.map(l=>l.hit);const st=hs.some(x=>x===0)?'<span class="hit n">미적중</span>':hs.every(x=>x===1)?'<span class="hit y">적중</span>':'';
   h+=`<div class="slip rise"><h3><span>${esc(f.title)}${f.slips.length>1?' #'+(j+1):''}</span><span style="font-size:13px;color:var(--sub);font-weight:500">${s.n}폴더 ${st}</span></h3>${s.legs.map(l=>`<div class="leg"><span class="no">${esc(l.no)}</span><div class="mt"><b>${esc(l.tm)}</b><span>${esc(l.type)} · ${esc(md(l.date))} ${esc(l.time)}</span></div><span class="pk"><span class="dot" style="background:var(--m)"></span>${esc(l.pick)}</span>${l.hit==null?'':l.hit?'<span class="hit y">✓</span>':'<span class="hit n">✗</span>'}</div>`).join('')}</div>`;}));
  return h+`</div>`;}
-function render(){const R=round();
+function render(){document.body.classList.toggle('locked',locked());
+ if(locked()){document.getElementById('meta').textContent='🔒 입장 코드를 넣어야 볼 수 있습니다';document.getElementById('main').innerHTML=`<section>${vLocked()}</section>`;return;}
+ const R=round();
  document.getElementById('kinds').innerHTML=KINDS.map(([k,n])=>`<button class="pill ${k===kind?'':'ghost'}" data-k="${k}" type="button" aria-pressed="${k===kind}"${list(k).length?'':' disabled'}>${n}</button>`).join('');
- document.getElementById('meta').textContent=R?`${label(R)}${R.close?' · 마감 '+R.close.slice(5).replace('-','/'):''}`:'공개된 회차가 없습니다';
+ {const me=document.getElementById('meta');me.textContent=R?`${label(R)}${R.close?' · 마감 '+R.close.slice(5).replace('-','/'):''}`:'공개된 회차가 없습니다';if(P.lock&&P._open)me.insertAdjacentHTML('beforeend',` <span class="ul-note">· 🔓 회원<button type="button" data-lo="1">잠그기</button></span>`);}
  const L=list(kind);document.getElementById('rounds').innerHTML=L.length>1?L.map(r=>`<button class="pill ${R&&r.id===R.id?'':'ghost'}" data-r="${esc(r.id)}" type="button">${esc(r.round)}회차</button>`).join(''):'';
  document.getElementById('tabs').innerHTML=TABS.map(([k,n])=>`<button class="pill ${k===tab?'':'ghost'}" data-t="${k}" type="button">${n}</button>`).join('');
  const M=document.getElementById('main');M.innerHTML=`<section>${tab==='review'?vReview(R):tab==='single'?vSingle(R):(kind==='toto'?vToto(R):vProto(R))}</section>`;
  if(tab==='combo'&&kind==='toto')M.querySelector('section').style.padding='0';}
 function hash(){try{history.replaceState(null,'','#'+kind+'-'+tab);}catch(e){}}
 function go(t){tab=t;hash();render();window.scrollTo({top:document.querySelector('nav.tabs').offsetTop,behavior:'smooth'});}
-document.addEventListener('submit',async e=>{if(e.target.id!=='gf')return;e.preventDefault();if(LK.busy)return;const v=document.getElementById('gc').value;if(!v.trim()){LK.err='입장 코드를 넣어 주세요.';render();return;}LK.busy=true;const b=e.target.querySelector('button');b.textContent='여는 중…';const ok=await unlockAll(v);LK.busy=false;render();if(ok){const T=document.getElementById('toast');T.textContent='모든 리뷰가 열렸습니다';T.classList.add('on');setTimeout(()=>T.classList.remove('on'),1800);}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='gf')return;e.preventDefault();if(LK.busy)return;const v=document.getElementById('gc').value;if(!v.trim()){LK.err='입장 코드를 넣어 주세요.';render();return;}LK.busy=true;const b=e.target.querySelector('button');b.textContent='여는 중…';const ok=locked()?await unlockSite(v):await unlockAll(v);LK.busy=false;render();if(ok){const T=document.getElementById('toast');T.textContent='모든 내용이 열렸습니다';T.classList.add('on');setTimeout(()=>T.classList.remove('on'),1800);}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.cp){const T=document.getElementById('toast');navigator.clipboard.writeText(b.dataset.cp).then(()=>{T.textContent='계좌번호를 복사했습니다';},()=>{T.textContent='계좌번호를 길게 눌러 복사해 주세요';}).finally(()=>{T.classList.add('on');setTimeout(()=>T.classList.remove('on'),1800);});return;}
  if(b.dataset.lo){try{localStorage.removeItem('tp_code');}catch(x){}location.reload();return;}
  if(b.dataset.t)go(b.dataset.t);
  else if(b.dataset.k){kind=b.dataset.k;flt='전체';hash();render();}
@@ -298,8 +363,8 @@ function fromHash(){const [k,t]=location.hash.slice(1).split('-');if(KINDS.some(
 window.addEventListener('hashchange',()=>{fromHash();render();});
 fetch('data/picks.json',{cache:'no-store'}).then(r=>r.json()).then(async d=>{P=d;P.rounds=(P.rounds||[]).filter(r=>r.rows&&r.rows.length);
  /* 처음에는 진행 중인 회차가 있는 쪽, 둘 다 있으면 마감이 가까운 쪽 */
- const lv=P.rounds.filter(live).sort((a,b)=>last(a)-last(b));kind=(lv[0]||P.rounds[0]||{kind:'proto'}).kind;fromHash();
- let sc=null;try{sc=localStorage.getItem('tp_code');}catch(e){}if(sc)await unlockAll(sc,true);
+ pickKind();
+ let sc=null;try{sc=localStorage.getItem('tp_code');}catch(e){}if(sc){if(P.lock)await unlockSite(sc,true);else await unlockAll(sc,true);}
  try{document.getElementById('upd').textContent='최종 업데이트 '+new Date(P.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){}render();})
  .catch(()=>{document.getElementById('meta').textContent='픽 자료를 불러오지 못했습니다';document.getElementById('main').innerHTML='<section><div class="wrap"><div class="empty">잠시 후 다시 열어 주세요.</div></div></section>';});
 }
