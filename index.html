@@ -148,6 +148,24 @@ nav.tabs .pill.ghost,.kinds .pill.ghost,.filters .pill.ghost{box-shadow:inset 0 
 .empty{border-color:color-mix(in srgb,var(--g) 55%,transparent)}
 .live{animation:glow 2.4s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 0 1px var(--g),0 0 22px -6px var(--g)}}
 @media(prefers-reduced-motion:reduce){.live{animation:none}.card,.mc,.rv,.pk{transition:none}}
+
+/* 2026-12-16 사용자 요청: 리뷰는 회차마다 2경기만 맛보기 공개, 나머지는 입장 코드를 넣어야 열림(코드로 암호화된 자료라 코드 없이는 읽을 수 없음) */
+.lk{position:relative;border:1.5px solid color-mix(in srgb,var(--d) 70%,transparent)!important;border-radius:18px;padding:16px;margin-bottom:10px;background:var(--card);overflow:hidden}
+.lk .hd{display:flex;align-items:center;gap:10px}
+.lk .fog{margin-top:12px;display:grid;gap:8px;filter:blur(5px);opacity:.55;pointer-events:none;user-select:none}
+.lk .fog i{display:block;height:10px;border-radius:6px;background:var(--line)}.lk .fog i:nth-child(1){height:46px;background:color-mix(in srgb,var(--w) 22%,transparent)}.lk .fog i:nth-child(3){width:82%}.lk .fog i:nth-child(4){width:64%}
+.lk .tag{position:absolute;right:14px;bottom:14px;font-size:12px;font-weight:700;color:#fff;background:var(--d);border-radius:999px;padding:4px 10px;box-shadow:0 0 14px -3px var(--d)}
+.gate{border-radius:20px;padding:18px;margin:18px 0 12px;background:linear-gradient(135deg,color-mix(in srgb,var(--d) 16%,var(--card)),var(--card));border:1.5px solid var(--d);box-shadow:0 0 26px -10px var(--d)}
+.gate h3{margin:0 0 4px;font:800 20px/1.25 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:-.02em}
+.gate p{margin:0 0 12px;font-size:14px;color:var(--sub)}
+.gate form{display:flex;gap:6px}
+.gate input{flex:1;min-height:44px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--d) 60%,var(--line));background:var(--bg);color:var(--ink);font:500 16px/1 inherit;padding:0 16px;letter-spacing:.06em}
+.gate input:focus{outline:none;border-color:var(--d);box-shadow:0 0 0 3px color-mix(in srgb,var(--d) 30%,transparent)}
+.gate .pill{background:var(--d)!important;color:#fff!important;box-shadow:0 0 14px -4px var(--d)!important}
+.gate .err{color:var(--l);font-size:13px;margin-top:8px;min-height:1em}
+.gate.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.unl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub);margin:0 0 12px;padding:10px 14px;border-radius:999px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--d) 55%,transparent)}
+.unl button{background:none;border:0;color:var(--d);font:700 13px/1 inherit;cursor:pointer;padding:6px}
 @media(prefers-reduced-motion:reduce){.rise{animation:none}}
 @media(max-width:380px){.cir i{width:30px;height:30px}.no{min-width:36px;font-size:19px}}
 </style>
@@ -206,10 +224,25 @@ function sysBlock(R,i,home,away){const S=(R.sys||[]).find(x=>x.i===i);if(!S)retu
    <div class="gs">${grp('H',home+' 우위',H)}${grp('=','비슷·무',E)}${grp('A',away+' 우위',A)}</div>
    <details><summary>항목별로 보기</summary>${a.R.map(x=>`<div class="r"><b style="color:${x.side==='H'?H:x.side==='A'?A:x.side==='D'?D:E}">${x.side==='H'?esc(home):x.side==='A'?esc(away):x.side==='D'?'무승부 쪽':'비슷'}</b><b>${esc(x.n)}</b><span>${esc(x.t)}</span></div>`).join('')}</details></div>`;}
  return h+`</div>`;}
+/* 입장 코드: 사이트 주인이 AEGIS 공개 탭에서 정함. 코드로 잠긴 리뷰를 풀어 이 회차 자료에 합침. 맞는 코드는 이 브라우저에 기억(바뀌면 다시 물음) */
+const LK={code:null,err:'',busy:false};
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function openLock(R,code){const L=R.lock;const C=crypto.subtle,enc=new TextEncoder();
+ const base=await C.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
+ const key=await C.deriveKey({name:'PBKDF2',salt:ub(L.salt),iterations:L.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ const d=JSON.parse(new TextDecoder().decode(await C.decrypt({name:'AES-GCM',iv:ub(L.iv)},key,ub(L.ct))));
+ R.reviews=[...(R.reviews||[]),...d.reviews];R.sys=[...(R.sys||[]),...d.sys];R._open=true;}
+async function unlockAll(code,quiet){code=String(code||'').trim();if(!code)return false;const L=(P.rounds||[]).filter(R=>R.lock&&!R._open);if(!L.length)return true;
+ try{for(const R of L)await openLock(R,code);LK.code=code;LK.err='';try{localStorage.setItem('tp_code',code);}catch(e){}return true;}
+ catch(e){if(!quiet)LK.err='코드가 맞지 않습니다. 받은 코드를 다시 확인해 주세요.';else{try{localStorage.removeItem('tp_code');}catch(e){}}return false;}}
+function lockCard(R,x){const n=String(x.no==null?'':x.no);const r=R.rows.find(y=>y.i===x.i&&y.type==='승무패')||R.rows.find(y=>y.i===x.i);const hold=!r||r.hold||!r.pick;
+ return `<div class="lk rise"><div class="hd"><span class="no${n.length>3?' long':''}">${esc(n.length&&n.length<3?n.padStart(2,'0'):n)}</span><div class="mt"><b>${esc(x.home)} vs ${esc(x.away)}</b><span>${esc(md(x.date))} ${esc(x.time||'')}${x.league?' · '+esc(x.league):''}</span></div>${r?(hold?'<span class="pk hold">보류</span>':pickPill(r)):''}</div><div class="fog" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="tag">🔒 코드 회원 공개</span></div>`;}
+function gateBox(R){return `<div class="gate rise${LK.err?' shake':''}" id="gate"><h3>🔒 나머지 ${R.lock.items.length}경기 리뷰는 코드 회원 전용</h3><p>앞의 2경기는 맛보기로 공개합니다. 받은 입장 코드를 넣으면 이 회차의 모든 경기 리뷰와 AEGIS 시스템 분석이 열립니다.</p><form id="gf"><input id="gc" type="password" autocomplete="off" placeholder="입장 코드" aria-label="입장 코드"><button class="pill" type="submit">열기</button></form><div class="err" role="alert">${esc(LK.err)}</div></div>`;}
 function vReview(R){if(!R)return empty('공개된 회차가 없습니다.');const V=R.reviews||[],SY=R.sys||[];
- let h=`<div class="wrap"><h2>${esc(label(R))} 리뷰</h2><p class="lead">AEGIS 분석 시스템이 경기마다 정리한 예상 스코어, 선발 공격진 골·도움, 두 팀 우위 비교와 리뷰입니다. "리뷰 전체 보기"를 누르면 끝까지 읽을 수 있습니다.</p>`;
+ let h=`<div class="wrap"><h2>${esc(label(R))} 리뷰</h2><p class="lead">AEGIS 분석 시스템이 경기마다 정리한 예상 스코어, 선발 공격진 골·도움, 두 팀 우위 비교와 리뷰입니다. "리뷰 전체 보기"를 누르면 끝까지 읽을 수 있습니다.${R.lock?' 앞의 2경기는 누구나, 나머지는 입장 코드가 있으면 볼 수 있습니다.':''}</p>`;
  const ids=[...new Set([...V.map(v=>v.i),...SY.map(x=>x.i)])];
- if(!ids.length)return h+`<div class="empty">이 회차의 리뷰가 아직 공개되지 않았습니다.</div></div>`;
+ if(R._open&&R.lock)h+=`<div class="unl"><span>🔓 코드 회원 — 모든 경기 리뷰가 열렸습니다</span><button type="button" data-lo="1">잠그기</button></div>`;
+ if(!ids.length&&!R.lock)return h+`<div class="empty">이 회차의 리뷰가 아직 공개되지 않았습니다.</div></div>`;
  const fr=i=>R.rows.find(r=>r.i===i&&r.type==='승무패')||R.rows.find(r=>r.i===i);
  ids.sort((a,b)=>{const x=fr(a),y=fr(b);return(x&&y?(ko(x)-ko(y))||((+x.no||0)-(+y.no||0)):0)||a-b;});
  ids.forEach(i=>{const v=V.find(z=>z.i===i)||null,x=fr(i);if(!v&&!x)return;const home=v?v.home:x.home,away=v?v.away:x.away,date=v?v.date:x.date,time=v?v.time:x.time,league=v?v.league:x.league;
@@ -219,6 +252,7 @@ function vReview(R){if(!R)return empty('공개된 회차가 없습니다.');cons
   if(v){h+=(v.pts&&v.pts.length?`<div class="kc"><b>핵심 체크</b><ul>${v.pts.map(q=>`<li class="${esc(q.tone||'info')}"><i aria-hidden="true">${({plus:'▲',minus:'▼',warn:'!'})[q.tone]||'·'}</i><span>${esc(q.t)}</span></li>`).join('')}</ul></div>`:'')+(v.title?`<h3>${esc(v.title)}</h3>`:'')+(v.body[0]?`<p>${esc(v.body[0])}</p>`:'')+
    (v.body.length>1?`<div class="rest"${on?'':' hidden'}>${v.body.slice(1).map(p=>`<p>${esc(p)}</p>`).join('')}</div><button class="pill ghost more" data-o="${esc(key)}" type="button" aria-expanded="${on}">${on?'접기':'리뷰 전체 보기'}</button>`:'');}
   h+=`</article>`;});
+ if(R.lock&&!R._open)h+=gateBox(R)+R.lock.items.map(x=>lockCard(R,x)).join('');
  return h+`</div>`;}
 function vSingle(R){if(!R)return empty('공개된 회차가 없습니다.');
  const types=['전체',...new Set(R.rows.map(x=>x.type))];if(!types.includes(flt))flt='전체';
@@ -251,7 +285,9 @@ function render(){const R=round();
  if(tab==='combo'&&kind==='toto')M.querySelector('section').style.padding='0';}
 function hash(){try{history.replaceState(null,'','#'+kind+'-'+tab);}catch(e){}}
 function go(t){tab=t;hash();render();window.scrollTo({top:document.querySelector('nav.tabs').offsetTop,behavior:'smooth'});}
+document.addEventListener('submit',async e=>{if(e.target.id!=='gf')return;e.preventDefault();if(LK.busy)return;const v=document.getElementById('gc').value;if(!v.trim()){LK.err='입장 코드를 넣어 주세요.';render();return;}LK.busy=true;const b=e.target.querySelector('button');b.textContent='여는 중…';const ok=await unlockAll(v);LK.busy=false;render();if(ok){const T=document.getElementById('toast');T.textContent='모든 리뷰가 열렸습니다';T.classList.add('on');setTimeout(()=>T.classList.remove('on'),1800);}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.lo){try{localStorage.removeItem('tp_code');}catch(x){}location.reload();return;}
  if(b.dataset.t)go(b.dataset.t);
  else if(b.dataset.k){kind=b.dataset.k;flt='전체';hash();render();}
  else if(b.dataset.r){sel[kind]=b.dataset.r;render();}
@@ -260,9 +296,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id==='share'){const T=document.getElementById('toast');navigator.clipboard.writeText(location.href).then(()=>{T.textContent='링크를 복사했습니다';},()=>{T.textContent='주소창의 링크를 길게 눌러 복사해 주세요';}).finally(()=>{T.classList.add('on');setTimeout(()=>T.classList.remove('on'),1800);});}});
 function fromHash(){const [k,t]=location.hash.slice(1).split('-');if(KINDS.some(x=>x[0]===k)&&list(k).length)kind=k;if(TABS.some(x=>x[0]===t))tab=t;}
 window.addEventListener('hashchange',()=>{fromHash();render();});
-fetch('data/picks.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{P=d;P.rounds=(P.rounds||[]).filter(r=>r.rows&&r.rows.length);
+fetch('data/picks.json',{cache:'no-store'}).then(r=>r.json()).then(async d=>{P=d;P.rounds=(P.rounds||[]).filter(r=>r.rows&&r.rows.length);
  /* 처음에는 진행 중인 회차가 있는 쪽, 둘 다 있으면 마감이 가까운 쪽 */
  const lv=P.rounds.filter(live).sort((a,b)=>last(a)-last(b));kind=(lv[0]||P.rounds[0]||{kind:'proto'}).kind;fromHash();
+ let sc=null;try{sc=localStorage.getItem('tp_code');}catch(e){}if(sc)await unlockAll(sc,true);
  try{document.getElementById('upd').textContent='최종 업데이트 '+new Date(P.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){}render();})
  .catch(()=>{document.getElementById('meta').textContent='픽 자료를 불러오지 못했습니다';document.getElementById('main').innerHTML='<section><div class="wrap"><div class="empty">잠시 후 다시 열어 주세요.</div></div></section>';});
 }
