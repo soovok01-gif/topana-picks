@@ -230,6 +230,7 @@ body.locked nav.tabs,body.locked #kinds,body.locked #rounds{display:none}
  <p>모든 선택은 본인에게 있으며 그 책임 또한 본인에게 있습니다.</p>
  <p id="upd"></p>
 </div></footer>
+<script src="ld.js?v=20261219"></script>
 <script src="cb.js?v=20261219" defer></script>
 <script>
 {
@@ -291,7 +292,7 @@ const PASS={name:'1달 토판아 픽스 이용권',price:'10,000',bank:'스타�
 async function unlockSite(code,quiet){code=String(code||'').trim();if(!code||!P.lock)return false;const L=P.lock,C=crypto.subtle,enc=new TextEncoder();
  try{const base=await C.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
   const key=await C.deriveKey({name:'PBKDF2',salt:ub(L.salt),iterations:L.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
-  const d=JSON.parse(new TextDecoder().decode(await C.decrypt({name:'AES-GCM',iv:ub(L.iv)},key,ub(L.ct))));
+  const d=P._m?await TPLD.open(P._m,key):JSON.parse(new TextDecoder().decode(await C.decrypt({name:'AES-GCM',iv:ub(L.iv)},key,ub(L.ct))));
   P.rounds=(d.rounds||[]).filter(r=>r.rows&&r.rows.length);P._open=true;LK.err='';pickKind();try{localStorage.setItem('tp_code',code);}catch(e){}return true;}
  catch(e){if(quiet){try{localStorage.removeItem('tp_code');}catch(x){}}else LK.err='코드가 맞지 않습니다. 받은 코드를 다시 확인해 주세요.';return false;}}
 const locked=()=>!!(P&&P.lock&&!P._open);
@@ -430,7 +431,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id==='share'){const T=document.getElementById('toast');navigator.clipboard.writeText(location.href).then(()=>{T.textContent='링크를 복사했습니다';},()=>{T.textContent='주소창의 링크를 길게 눌러 복사해 주세요';}).finally(()=>{T.classList.add('on');setTimeout(()=>T.classList.remove('on'),1800);});}});
 function fromHash(){const [k,t]=location.hash.slice(1).split('-');if(KINDS.some(x=>x[0]===k)&&list(k).length)kind=k;if(TABS.some(x=>x[0]===t))tab=t;}
 window.addEventListener('hashchange',()=>{fromHash();render();});
-fetch('data/picks.json',{cache:'no-store'}).then(r=>r.json()).then(async d=>{P=d;P.rounds=(P.rounds||[]).filter(r=>r.rows&&r.rows.length);
+(window.TPLD?TPLD.load():fetch('data/picks.json',{cache:'no-store'}).then(r=>r.json())).then(async d=>{P=d;P.rounds=(P.rounds||[]).filter(r=>r.rows&&r.rows.length);
  /* 처음에는 진행 중인 회차가 있는 쪽, 둘 다 있으면 마감이 가까운 쪽 */
  pickKind();
  let sc=null;try{sc=localStorage.getItem('tp_code');}catch(e){}if(sc){if(P.lock)await unlockSite(sc,true);else await unlockAll(sc,true);}
