@@ -24,6 +24,12 @@ body.cbon{padding-bottom:76px}
 .pbr .od{flex-basis:100%;margin:0 0 0 30px}.pbr .od span{cursor:pointer;user-select:none;padding:7px 9px;font-size:13px}
 .pbr .od span:active{transform:scale(.95)}
 .pbr .chg{font-size:11px;color:var(--m);font-weight:700}
+.bdc .bdh,.bdc details.bdx{display:none}
+body.anv .bdc .bdh{display:block}body.anv .bdc details.bdx{display:block}
+body.anv .bdc:not(.cur),body.anv #main .wrap>h2,body.anv #main .wrap>.lead,body.anv #main .wrap>p:last-child,body.anv .anbtn{display:none}
+.anbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 8px;padding:15px 12px;border:0;border-radius:14px;background:var(--g);color:#04110a;font:800 17px/1.2 Pretendard,"Noto Sans KR",sans-serif;cursor:pointer;box-shadow:0 0 18px -6px var(--g)}
+.anbtn:active{transform:scale(.98)}
+.anback{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:700 15px Pretendard,sans-serif;cursor:pointer}
 .cbm h2{margin-bottom:6px}.cbm .ex{font-size:14px;color:var(--sub);margin:0 0 14px;line-height:1.55}
 .cbm .tot{border:2px solid var(--m);border-radius:18px;padding:16px;text-align:center;margin:0 0 14px;background:var(--card)}
 .cbm .tot small{display:block;font-size:13px;color:var(--sub)}.cbm .tot .o{font:800 40px/1.1 "Inter Tight",Pretendard,sans-serif;color:var(--m);margin:4px 0}
@@ -57,13 +63,22 @@ function box(R,i){const E=T().esc,C=T().C,rows=R.rows.filter(x=>x.i===i).sort((a
  return `<div class="pbx" data-cbbox="${i}"><div class="ph">${E(rows[0].home)} vs ${E(rows[0].away)}<small>🎯 분석예상픽 · ${E(T().md(rows[0].date))} ${E(rows[0].time)} · ${isTo(R)?'담기를 체크하면 내 마킹에 들어갑니다':'담기를 체크하면 내 조합에 들어갑니다'}</small></div>`+rows.map(x=>{
   const c=cur(R,x),ae=aeOf(x),fn=fnOf(x),N=T().odNm(x),ck=checked(R,x),chg=JSON.stringify([...c].sort())!==JSON.stringify([...ae].sort());
   const ch=N.map((n,j)=>n&&(!x.od||x.od[j])?`<span data-cbs="${E(x.no)}:${j}" class="${c.includes(j)?'cbs':''}${ae.includes(j)?' on':''}${fn.includes(j)?' fn':''}${x.res===j?' res':''}" style="--pc:${C[j]}">${n}${x.od&&x.od[j]?`<b>${x.od[j].toFixed(2)}</b>`:''}</span>`:'').join('');
-  return `<div class="pbr${ck?' on':''}"><label class="ck"><input type="checkbox" data-cbk="${E(x.no)}"${ck?' checked':''}${c.length?'':' disabled'}>담기</label><span class="gn"><b>${E(x.no)}</b>${E(x.type)}${x.line?' '+E(x.line):''}${!ae.length?' · AEGIS 보류':''}${chg?' <span class="chg">· 내 픽으로 바꿈</span>':''}</span><div class="od">${ch}</div></div>`;}).join('')+`</div>`;}
+  return `<div class="pbr${ck?' on':''}"><label class="ck"><input type="checkbox" data-cbk="${E(x.no)}"${ck?' checked':''}${c.length?'':' disabled'}>담기</label><span class="gn"><b>${E(x.no)}</b>${E(x.type)}${x.line?' '+E(x.line):''}${!ae.length?' · AEGIS 보류':''}${chg?' <span class="chg">· 내 픽으로 바꿈</span>':''}</span><div class="od">${ch}</div></div>`;}).join('')+`<button type="button" class="anbtn" data-an="${i}">📊 데이터분석 보기</button></div>`;}
 function redraw(R,i){const el=document.querySelector(`[data-cbbox="${i}"]`);if(el)el.outerHTML=box(R,i);document.querySelectorAll('#tabs .cbn').forEach(z=>z.remove());after(R,R.kind,T().tab);}
 function bar(R,tab){let b=document.getElementById('cbbar');const G=R?legs(R):[],on=!!(R&&tab!=='my'&&G.length);document.body.classList.toggle('cbon',on);
  if(!on){if(b)b.remove();return;}
  if(!b){b=document.createElement('div');b.id='cbbar';document.body.append(b);}
  b.innerHTML=`<span>🧾 <b>${G.length}경기</b> · <b>${tot(G).toFixed(2)}배</b></span><button type="button" data-cbgo="1">보기 ›</button>`;}
-function after(R,kind,tab){if(!R)return bar(null,tab);const n=isTo(R)?Object.values(pmG(R)).filter(v=>v&&v.length).length:legs(R).length;
+let AN=null;
+function anMark(){let hit=null;document.querySelectorAll('#main .bdc').forEach(a=>{const on=AN!=null&&!!a.querySelector(`[data-cbbox="${AN}"]`);a.classList.toggle('cur',on);if(on)hit=a;});
+ if(!hit){AN=null;document.body.classList.remove('anv');return null;}document.body.classList.add('anv');
+ if(!hit.querySelector('.anback'))hit.insertAdjacentHTML('afterbegin','<button type="button" class="anback" data-anx="1">← 픽보드로 돌아가기</button>');
+ if(!hit.querySelector('.anback.b'))hit.insertAdjacentHTML('beforeend','<button type="button" class="anback b" data-anx="1" style="margin:12px 0 0">← 픽보드로 돌아가기</button>');return hit;}
+function anOpen(i){AN=i;const a=anMark();if(!a)return;try{history.pushState({an:i},'',location.href);}catch(e){}const nav=document.querySelector('nav.tabs');window.scrollTo({top:a.getBoundingClientRect().top+scrollY-(nav?nav.offsetHeight:0)-8});}
+function anClose(back){const i=AN;AN=null;document.querySelectorAll('#main .bdc.cur').forEach(a=>{a.classList.remove('cur');a.querySelectorAll('.anback').forEach(b=>b.remove());});document.body.classList.remove('anv');
+ const el=document.querySelector(`[data-cbbox="${i}"]`);if(el){const nav=document.querySelector('nav.tabs');window.scrollTo({top:el.getBoundingClientRect().top+scrollY-(nav?nav.offsetHeight:0)-8});}if(back){try{history.back();}catch(e){}}}
+window.addEventListener('popstate',()=>{if(AN!=null)anClose(false);});
+function after(R,kind,tab){if(tab!=='review'){AN=null;document.body.classList.remove('anv');}else if(AN!=null)anMark();if(!R)return bar(null,tab);const n=isTo(R)?Object.values(pmG(R)).filter(v=>v&&v.length).length:legs(R).length;
  const tb=document.querySelector('#tabs [data-t="my"]');if(tb&&n)tb.insertAdjacentHTML('beforeend',`<span class="cbn">${n}</span>`);
  if(tab==='review'){const l=document.querySelector('#main .lead');if(l&&!l.querySelector('.cbtip'))l.insertAdjacentHTML('beforeend',`<span class="cbtip">☑ 경기마다 맨 위 분석예상픽에서 <b>담기</b>를 체크하면 <b>내 조합</b>에 모입니다</span>`);}
  bar(isTo(R)?null:R,tab);}
@@ -91,6 +106,7 @@ document.addEventListener('click',e=>{const tp=T();if(!tp)return;const R=tp.roun
   if(checked(R,x)){if(c.length)setCk(R,x,true);else setCk(R,x,false);}
   redraw(R,x.i);return;}
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.an!=null){anOpen(+b.dataset.an);return;}if(b.dataset.anx){anClose(true);return;}
  if(b.dataset.cbgo)tp.go('my');
  else if(b.dataset.cbx){put(R,get(R).filter(l=>String(l.no)!==b.dataset.cbx));tp.render();}
  else if(b.dataset.cbf==='clr'){put(R,[]);tp.render();}});
