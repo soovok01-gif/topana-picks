@@ -218,4 +218,4 @@
 .aeb .vrow > .badge{ min-width:64px;text-align:center;}
 .aeb{border-radius:16px;padding:0;background:#080C14;text-align:left}
 .aeb .card{margin:0}
-.aeb .md2-hd{border-radius:16px}
+.aeb .md2-hd{border-radius:16px}@media (max-width:640px){.aeb .adv-r{grid-template-columns:auto 1fr;gap:0 10px;padding:5px 0;border-top:1px dashed #22334f}.aeb .adv-r>:nth-child(3){grid-column:1/-1;color:#c6d2e3;font-size:12.5px}.aeb .adv-gs{grid-template-columns:1fr 1fr 1fr;gap:6px}.aeb .bd2-h{flex-wrap:wrap}.aeb .md2-hd{padding:12px}}
