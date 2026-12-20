@@ -218,4 +218,18 @@
 .aeb .vrow > .badge{ min-width:64px;text-align:center;}
 .aeb{border-radius:16px;padding:0;background:#080C14;text-align:left}
 .aeb .card{margin:0}
-.aeb .md2-hd{border-radius:16px}@media (max-width:640px){.aeb .adv-r{grid-template-columns:auto 1fr;gap:0 10px;padding:5px 0;border-top:1px dashed #22334f}.aeb .adv-r>:nth-child(3){grid-column:1/-1;color:#c6d2e3;font-size:12.5px}.aeb .adv-gs{grid-template-columns:1fr 1fr 1fr;gap:6px}.aeb .bd2-h{flex-wrap:wrap}.aeb .md2-hd{padding:12px}}
+.aeb .md2-hd{border-radius:16px}@media (max-width:640px){.aeb .adv-r{grid-template-columns:auto 1fr;gap:0 10px;padding:5px 0;border-top:1px dashed #22334f}.aeb .adv-r>:nth-child(3){grid-column:1/-1;color:#c6d2e3;font-size:12.5px}.aeb .adv-gs{grid-template-columns:1fr 1fr 1fr;gap:6px}.aeb .bd2-h{flex-wrap:wrap}.aeb .md2-hd{padding:12px}}/* 2026-12-21: 선발 DF · 선발 전체 포인트 · AEGIS 판정 · 리그 특징 */
+.ga2-df .ga2-lb{ color:#b8c7ff;}
+.ga2-df{ border-top-style:dashed;}
+.ga2-sum{ border-top:1px solid rgba(255,214,10,.33);background:rgba(255,214,10,.05);border-radius:8px;padding-bottom:6px;}
+.ga2-sum .ga2-lb{ color:#FFD60A;}
+.ga2-tot{ font-weight:700;color:#E6F1FF;}
+.ga2-x{ display:inline-flex;align-items:baseline;gap:5px;margin-top:3px;padding:1px 14px;border:1px solid rgba(255,214,10,.4);border-radius:999px;}
+.ga2-x b{ font-size:19px;color:#FFD60A;}
+.ga2-x.up{ border-color:#39FF88;background:rgba(57,255,136,.08);}
+.ga2-x.up b{ color:#39FF88;}
+.gav{ display:inline-block;font-size:11.5px;font-weight:900;border:1px solid;border-radius:999px;padding:1px 9px;background:#0B1220;}
+.gav.lgn{ font-size:11px;padding:1px 8px;}
+.gav.big{ font-size:13px;padding:3px 12px;}
+.gav-row{ grid-column:1 / -1;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,214,10,.2);}
+.gav-why{ flex-basis:100%;text-align:center;font-size:11.5px;color:#9fb0c9;}
