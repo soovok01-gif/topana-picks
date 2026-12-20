@@ -12,7 +12,7 @@ body.cbon{padding-bottom:76px}
 #cbbar>span{white-space:nowrap}#cbbar b{color:var(--m)}#cbbar button{border:0;border-radius:999px;background:var(--m);color:#111;font:800 13.5px/1 Pretendard,sans-serif;padding:10px 15px;cursor:pointer;white-space:nowrap}
 .cbtip{display:block;margin-top:8px;padding:8px 11px;border-radius:12px;background:color-mix(in srgb,var(--m) 16%,transparent);color:var(--ink);font-size:13.5px;font-weight:600}
 .tabs .cbn{display:inline-block;min-width:18px;margin-left:5px;padding:2px 5px;border-radius:999px;background:var(--m);color:#111;font:800 11px/1.2 "Inter Tight",sans-serif}
-.pbx{border:1.5px solid var(--m);border-radius:16px;padding:12px 12px 4px;margin:26px 0 10px;background:var(--card)}
+.pbx{border:1.5px solid var(--g);border-radius:16px;padding:12px 12px 4px;margin:26px 0 10px;background:var(--card)}
 .pbx .ph{font-size:15px;font-weight:800;margin-bottom:4px}.pbx .ph small{display:block;margin-top:2px}
 .pbx .ph small{font-size:11px;font-weight:500;color:var(--sub)}
 .pbr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 0;border-top:1px solid var(--line)}
@@ -23,6 +23,7 @@ body.cbon{padding-bottom:76px}
 .pbr .gn{font-size:12.5px;color:var(--sub);flex:1;min-width:120px}.pbr .gn b{color:var(--ink);margin-right:4px}
 .pbr .od{flex-basis:100%;margin:0 0 0 30px}.pbr .od span{cursor:pointer;user-select:none;padding:7px 9px;font-size:13px}
 .pbr .od span:active{transform:scale(.95)}
+.pbr .rh{font-size:11.5px;font-weight:900;padding:2px 8px;border-radius:999px;border:1.5px solid;margin-left:4px;white-space:nowrap}.pbr .rh.y{color:var(--g);border-color:var(--g)}.pbr .rh.n{color:#ff4d6d;border-color:#ff4d6d}
 .pbr .chg{font-size:11px;color:var(--m);font-weight:700}
 .bdc .bdh,.bdc details.bdx{display:none}
 body.anv .bdc .bdh{display:block}body.anv .bdc details.bdx{display:block}
@@ -30,13 +31,14 @@ body.anv .bdc:not(.cur),body.anv #main .wrap>h2,body.anv #main .wrap>.lead,body.
 .anbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 8px;padding:15px 12px;border:0;border-radius:14px;background:var(--g);color:#04110a;font:800 17px/1.2 Pretendard,"Noto Sans KR",sans-serif;cursor:pointer;box-shadow:0 0 18px -6px var(--g)}
 .anbtn:active{transform:scale(.98)}
 .anback{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:700 15px Pretendard,sans-serif;cursor:pointer}
-.tpres{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border:2px solid var(--g);border-radius:14px;padding:12px 10px 14px;margin:0 0 10px;background:color-mix(in srgb,var(--g) 8%,var(--card))}
+.tpres{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border:2px solid var(--g);border-radius:12px;padding:10px 8px 12px;margin:0 0 10px;background:color-mix(in srgb,var(--g) 8%,var(--card))}
 .tpres.d{border-color:var(--m);background:color-mix(in srgb,var(--m) 8%,var(--card))}
 .tpres .l{font-size:12.5px;font-weight:800;color:var(--sub);letter-spacing:1px}
 .tpres .m{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;width:100%}
 .tpres .t{font-size:17px;font-weight:800;color:var(--ink);overflow-wrap:anywhere}.tpres .t:first-child{text-align:right}.tpres .t:last-child{text-align:left}.tpres .t.w{color:var(--g)}
 .tpres .s{font:900 38px/1.1 "Inter Tight",Pretendard,sans-serif;letter-spacing:3px;color:var(--ink)}
 .tpres .r{font-size:17px;font-weight:900;color:var(--g)}.tpres.d .r{color:var(--m)}
+.bdc .bdres{display:none}/* 2026-12-20 사용자 요청: 상자 아래 '승 @배당 적중 결과 반영' 줄 삭제(상자 안 게임별 적중으로 대체) */
 .pbr .od span.res{box-shadow:0 0 0 2px var(--g) inset}
 .cbm h2{margin-bottom:6px}.cbm .ex{font-size:14px;color:var(--sub);margin:0 0 14px;line-height:1.55}
 .cbm .tot{border:2px solid var(--m);border-radius:18px;padding:16px;text-align:center;margin:0 0 14px;background:var(--card)}
@@ -71,10 +73,11 @@ const checked=(R,x)=>isTo(R)?!!(pmG(R)[x.i]||[]).length:get(R).some(l=>String(l.
 function resBan(R,rows){const E=T().esc,x=rows[0],w=rows.find(y=>y.type==='승무패'&&y.res!=null),s0=rows.find(y=>y.sc),sc=s0?s0.sc:null;let r=w?w.res:null;if(r==null&&sc)r=sc[0]>sc[1]?0:sc[0]<sc[1]?2:1;if(r==null)return'';
  const wn=r===0?x.home:r===2?x.away:null;return `<div class="tpres${wn?'':' d'}"><div class="l">📢 경기 결과</div><div class="m"><span class="t${r===0?' w':''}">${E(x.home)}</span><b class="s">${sc?`${+sc[0]} : ${+sc[1]}`:'—'}</b><span class="t${r===2?' w':''}">${E(x.away)}</span></div><div class="r">${wn?`🏆 ${E(wn)} 승리`:'🤝 무승부'}</div></div>`;}
 function box(R,i){const E=T().esc,C=T().C,rows=R.rows.filter(x=>x.i===i).sort((a,b)=>(+a.no||0)-(+b.no||0));if(!rows.length)return'';
- return resBan(R,rows)+`<div class="pbx" data-cbbox="${i}"><div class="ph">${E(rows[0].home)} vs ${E(rows[0].away)}<small>🎯 분석예상픽 · ${E(T().md(rows[0].date))} ${E(rows[0].time)} · ${isTo(R)?'담기를 체크하면 내 마킹에 들어갑니다':'담기를 체크하면 내 조합에 들어갑니다'}</small></div>`+rows.map(x=>{
+ /* 2026-12-20 사용자 요청: 테두리 초록 · 결과는 상자 안 맨 위 · 게임별 적중/미적중 */
+ return `<div class="pbx" data-cbbox="${i}">${resBan(R,rows)}<div class="ph">${E(rows[0].home)} vs ${E(rows[0].away)}<small>🎯 분석예상픽 · ${E(T().md(rows[0].date))} ${E(rows[0].time)} · ${isTo(R)?'담기를 체크하면 내 마킹에 들어갑니다':'담기를 체크하면 내 조합에 들어갑니다'}</small></div>`+rows.map(x=>{
   const c=cur(R,x),ae=aeOf(x),fn=fnOf(x),N=T().odNm(x),ck=checked(R,x),chg=JSON.stringify([...c].sort())!==JSON.stringify([...ae].sort());
   const ch=N.map((n,j)=>n&&(!x.od||x.od[j])?`<span data-cbs="${E(x.no)}:${j}" class="${c.includes(j)?'cbs':''}${ae.includes(j)?' on':''}${fn.includes(j)?' fn':''}${x.res===j?' res':''}" style="--pc:${C[j]}">${x.res===j?'✅ ':''}${n}${x.od&&x.od[j]?`<b>${x.od[j].toFixed(2)}</b>`:''}</span>`:'').join('');
-  return `<div class="pbr${ck?' on':''}"><label class="ck"><input type="checkbox" data-cbk="${E(x.no)}"${ck?' checked':''}${c.length?'':' disabled'}>담기</label><span class="gn"><b>${E(x.no)}</b>${E(x.type)}${x.line?' '+E(x.line):''}${!ae.length?' · AEGIS 보류':''}${chg?' <span class="chg">· 내 픽으로 바꿈</span>':''}</span><div class="od">${ch}</div></div>`;}).join('')+`<button type="button" class="anbtn" data-an="${i}">📊 데이터분석 보기</button></div>`;}
+  return `<div class="pbr${ck?' on':''}"><label class="ck"><input type="checkbox" data-cbk="${E(x.no)}"${ck?' checked':''}${c.length?'':' disabled'}>담기</label><span class="gn"><b>${E(x.no)}</b>${E(x.type)}${x.line?' '+E(x.line):''}${!ae.length?' · AEGIS 보류':''}${chg?' <span class="chg">· 내 픽으로 바꿈</span>':''}${x.res!=null&&c.length?`<span class="rh ${c.includes(x.res)?'y':'n'}">${c.includes(x.res)?'✅ 적중':'❌ 미적중'}</span>`:''}</span><div class="od">${ch}</div></div>`;}).join('')+`<button type="button" class="anbtn" data-an="${i}">📊 데이터분석 보기</button></div>`;}
 function redraw(R,i){const el=document.querySelector(`[data-cbbox="${i}"]`);if(el){const pv=el.previousElementSibling;if(pv&&pv.classList.contains('tpres'))pv.remove();el.outerHTML=box(R,i);}document.querySelectorAll('#tabs .cbn').forEach(z=>z.remove());after(R,R.kind,T().tab);}
 function bar(R,tab){let b=document.getElementById('cbbar');const G=R?legs(R):[],on=!!(R&&tab!=='my'&&G.length);document.body.classList.toggle('cbon',on);
  if(!on){if(b)b.remove();return;}
