@@ -179,3 +179,6 @@ function maker(R,tabs){if(tClosed(RD)){mkClosed(R,tabs);return;}if(MK.id!==RD.id
 const TTn=()=>RD?RD.n:'';
 /* 승부식 AI 조합: 승무패와 완전히 따로. 게임(승무패·핸디캡·언더오버)을 골라 묶음 */
 const PM={id:null},pmInit=()=>Object.assign(PM,{id:RD.id,amt:10000,cnt:1,ty:'mix',fold:3,kd:new Set(['승무패','핸디캡','언더오버']),tg:0,ai:N.some(m=>m.ai),S:new Set(['one','diff']),lg:new Set(),tm:'all',F:new Set(),ban:new Set()});
+const TY=[['safe','안전하게','만 원 → 약 2만~3만 원',2,[1,1.9],2.5,[1.9,3.4]],['mix','균형','만 원 → 약 4만~8만 원',3,[1.3,2.6],6,[3.6,8.9]],['high','고배당','만 원 → 약 10만~30만 원',3,[1.8,4.2],18,[9,32]],['bomb','로또','만 원 → 50만 원 이상',4,[2,99],70,[45,1e9]],['draw','무잡이','승무패·핸디캡 무승부만',2,[1,99],0,[1,1e9]]],tgN=()=>(TY.find(t=>t[0]===PM.ty)||[])[5]||0;
+const PS=[['diff','서로 다르게 짜기','장마다 경기를 바꿔서'],['ou','언더오버 위주','절반 넘게 언더오버로'],['fav','정배당 줄줄이 막기','아주 낮은 배당은 하나만'],['one','한 경기 한 게임만','같은 경기 겹치지 않게'],['val','배당 괜찮은 것만','너무 낮은 배당은 거르기'],['mixup','이변 하나 섞기','역배당을 딱 하나']];
+const hr=m=>+(m.d.split(' ')[1]||'0').split(':')[0],TMS=[['all','전체'],['day','낮'],['night','저녁·밤'],['dawn','새벽']],tmOf=m=>{const h=hr(m);return h<7?'dawn':h<18?'day':'night';};
