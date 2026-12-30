@@ -1,6 +1,3 @@
-const TY=[['safe','안전하게','만 원 → 약 2만~3만 원',2,[1,1.9],2.5,[1.9,3.4]],['mix','균형','만 원 → 약 4만~8만 원',3,[1.3,2.6],6,[3.6,8.9]],['high','고배당','만 원 → 약 10만~30만 원',3,[1.8,4.2],18,[9,32]],['bomb','로또','만 원 → 50만 원 이상',4,[2,99],70,[45,1e9]],['draw','무잡이','승무패·핸디캡 무승부만',2,[1,99],0,[1,1e9]]],tgN=()=>(TY.find(t=>t[0]===PM.ty)||[])[5]||0;
-const PS=[['diff','서로 다르게 짜기','장마다 경기를 바꿔서'],['ou','언더오버 위주','절반 넘게 언더오버로'],['fav','정배당 줄줄이 막기','아주 낮은 배당은 하나만'],['one','한 경기 한 게임만','같은 경기 겹치지 않게'],['val','배당 괜찮은 것만','너무 낮은 배당은 거르기'],['mixup','이변 하나 섞기','역배당을 딱 하나']];
-const hr=m=>+(m.d.split(' ')[1]||'0').split(':')[0],TMS=[['all','전체'],['day','낮'],['night','저녁·밤'],['dawn','새벽']],tmOf=m=>{const h=hr(m);return h<7?'dawn':h<18?'day':'night';};
 const nowT=()=>typeof PV_M!=='undefined'?Date.parse(MF.at):Date.now(),koOf=m=>{const[d,t]=m.d.split(' '),[a,b]=d.split('.').map(Number),y=new Date(MF.at).getFullYear(),k=s=>Date.parse(s+'-'+String(a).padStart(2,'0')+'-'+String(b).padStart(2,'0')+'T'+t+':00+09:00');let x=k(y);if(x<Date.parse(MF.at)-1.5e10)x=k(y+1);return x;};
 const lineN=g=>{const n=nums(g[1]);return(/-/.test(g[1])?-1:1)*(n[0]||0);},outN=(g,j)=>g[0]==='언더오버'?(j?'오버':'언더'):O3[j];
 /* 점수 하나(홈 x, 원정 y)에서 그 픽이 맞는지 */
@@ -104,11 +101,13 @@ function hero(){const T=D.ok?D.toto[0]:null,P=D.ok?D.proto[0]:null,left=P?P.m.fi
  $('hq').hidden=!Q.length||!okAcc();$('hq').querySelector('.sub').textContent=limOn()?'누르면 그대로 골라 드려요. 만들기는 다음 화면에서 눌러요.':'누르면 조합이 바로 나와요.';$('hqb').replaceChildren(...Q.map(([t,d,k,f])=>{const b=btn('',t,()=>start(k,f));b.append(E('small','',d));return b;}));}
 
 /* 저장: 이 휴대폰에만 남김. 결과는 AEGIS가 보낸 끝난 회차 점수(D.R)로 맞춰 봄 */
-let SVM=null;const svG=()=>{if(SVM)return SVM;try{SVM=JSON.parse(localStorage.getItem('atb_saved')||'null');}catch(e){}return SVM=Array.isArray(SVM)?SVM:[];},svP=L=>{SVM=L.slice(0,100);try{localStorage.setItem('atb_saved',JSON.stringify(SVM));}catch(e){}};
+let SVM=null;const svG=()=>{if(SVM)return SVM;try{SVM=JSON.parse(localStorage.getItem('atb_saved')||'null');}catch(e){}return SVM=Array.isArray(SVM)?SVM:[];},SVX=100,SVW=80,svP=L=>{SVM=L.slice(0,SVX);try{localStorage.setItem('atb_saved',JSON.stringify(SVM));}catch(e){}};
 const svKey=x=>x.rid+'|'+x.amt+'|'+x.l.map(l=>l.h+(l.t||'')+(l.ln||'')+(l.k||[l.j]).join('')).join(',');
-function svAdd(A){const L=svG(),N0=A.filter(x=>!L.some(y=>svKey(y)===svKey(x)));if(!N0.length)return say('이미 저장했어요');svP(N0.concat(L));say(N0.length>1?N0.length+'장을 저장했어요':'저장했어요');}
+function svAdd(A){const L=svG(),N0=A.filter(x=>!L.some(y=>svKey(y)===svKey(x)));if(!N0.length)return say('이미 저장했어요');svP(N0.concat(L));const T=svG().length;say((N0.length>1?N0.length+'장을 저장했어요':'저장했어요')+(T>=SVW?'. 저장한 조합이 '+T+'장이에요. 저장에서 끝난 회차를 지워 주세요':''));}
 const svToto=(K,c)=>({kind:'toto',rid:RD.id,n:RD.n,at:Date.now(),amt:c*1000,l:N.map((m,i)=>({h:m.h,a:m.a,d:m.d,k:K[i].slice()}))}),svProto=(x,each)=>({kind:'proto',rid:RD.id,n:RD.n,at:Date.now()+Math.random(),amt:each,od:+x.od.toFixed(2),l:x.c.map(l=>({h:l.m.h,a:l.m.a,d:l.m.d,t:l.g[0],ln:l.g[1],j:l.j,od:l.od,no:l.g[5]}))});
-function svRes(x){const R=D.R.find(r=>r.id===x.rid),S=x.l.map(l=>{const m=R&&R.m.find(m=>m.h===l.h&&m.a===l.a);if(!m||!m.s)return{s:null,y:null};const[p,q]=m.s,y=x.kind==='toto'?l.k.includes(p>q?0:p<q?2:1):okS([l.t,l.ln],l.j,p,q);return{s:m.s,y};}),n=S.filter(z=>z.y===true).length,w=S.filter(z=>z.y===null).length,b=S.length-n-w;
+let SVF=0;
+function svRes(x){const R=D.R.find(r=>r.id===x.rid),S=x.fr||x.l.map(l=>{const m=R&&R.m.find(m=>m.h===l.h&&m.a===l.a);if(!m||!m.s)return{s:null,y:null};const[p,q]=m.s,y=x.kind==='toto'?l.k.includes(p>q?0:p<q?2:1):okS([l.t,l.ln],l.j,p,q);return{s:m.s,y};}),n=S.filter(z=>z.y===true).length,w=S.filter(z=>z.y===null).length,b=S.length-n-w;
+ if(!x.fr&&!x.ex&&S.length&&S.every(z=>z.y!==null)){x.fr=S;SVF=1;}
  return{S,n,w,b,st:x.kind==='toto'?(w?'wait':n>=11?'y':'x'):b?'x':w?'wait':'y'};}
 function svCard(x,open){const r=svRes(x),t=new Date(x.at),to=x.kind==='toto',lab=r.st==='wait'?'결과 기다리는 중':to?(r.n===14?'1등':r.n===13?'2등':r.n===12?'3등':r.n===11?'4등':r.n+'개 맞음'):r.st==='y'?'맞았어요':'빗나감';
  const del=btn('lk','지우기',()=>{if(del.dataset.s){svP(svG().filter(y=>y!==x));const y=$('sc').scrollTop;mem();SC(0,y);}else{del.dataset.s=1;del.textContent='한 번 더 누르면 지워요';}});
@@ -117,8 +116,16 @@ function svCard(x,open){const r=svRes(x),t=new Date(x.at),to=x.kind==='toto',lab
  return E('div','mc sv',E('div','ah',E('b','',x.n+(x.ex?' (예시)':'')),E('b','p '+(r.st==='wait'?'z':r.st),lab)),E('div','sub',t.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})+' 저장'),
   E('p','ntb',NOTB),E('div','rcp',...(to?[E('div','',E('span','','구입 금액'),E('b','',won(x.amt))),E('div','',E('span','','조합 수'),E('b','',x.l.reduce((a,l)=>a*l.k.length,1)+'조합'))]:[E('div','',E('span','','예상 적중배당률'),E('b','',x.od.toFixed(2)+'배')),E('div','',E('span','','구입 금액'),E('b','',won(x.amt))),E('div','',E('span','',r.st==='y'?'받는 돈':'예상 적중금'),E('b','big3',won(Math.floor(x.amt*x.od))))])),
   r.w&&r.w<x.l.length?E('p','sub','지금까지 '+r.n+'개 맞고 '+r.b+'개 빗나갔어요.'):null,to&&r.st==='y'?E('p','sub','당첨금은 베트맨에서 확인하세요.'):null,body,del);}
-function saver(R){const L=svG(),A=L.map(x=>svRes(x).st),c=k=>A.filter(x=>x===k).length;R.replaceChildren(E('section','f',E('h1','','저장'),L.length?E('div','sg',...[['wait','기다리는 중'],['y','맞음'],['x','빗나감']].map(([k,t])=>E('div','',E('b','',String(c(k))),E('span','',t)))):null,
-  L.length?E('p','sub','결과는 경기가 끝나고 새 자료가 올라오면 저절로 바뀌어요.'):E('p','','아직 저장한 조합이 없어요. AI 조합에서 조합을 짜고 저장을 누르면 여기에 모여요.'),L.length?null:btn('cta','AI 조합 짜러 가기',()=>{setR('toto');go('me');}),...L.map(x=>svCard(x)),
+const svRn=x=>(x.kind==='toto'?'승무패 ':'승부식 ')+String(x.rid||'').split('_')[1]+'회';
+function svDel(t,f){const b=btn('lk sdel',t,()=>{if(b.dataset.s){const y=$('sc').scrollTop;svP(svG().filter(x=>!f(x)));mem();SC(0,y);say('지웠어요');}else{b.dataset.s=1;b.textContent='한 번 더 누르면 지워요';}});return b;}
+function saver(R){const L=svG(),A=L.map(x=>svRes(x).st),c=k=>A.filter(x=>x===k).length,G=[];L.forEach(x=>{let g=G.find(g=>g.rid===x.rid);if(!g)G.push(g={rid:x.rid,L:[]});g.L.push(x);});G.forEach(g=>g.done=g.L.every(x=>svRes(x).st!=='wait'));if(SVF){SVF=0;svP(L);}
+ const nd=G.filter(g=>g.done).reduce((a,g)=>a+g.L.length,0),full=L.length>=SVW;
+ R.replaceChildren(E('section','f',E('h1','','저장'),L.length?E('div','sg',...[['wait','기다리는 중'],['y','맞음'],['x','빗나감']].map(([k,t])=>E('div','',E('b','',String(c(k))),E('span','',t)))):null,
+  L.length?E('p','sub','조합은 '+SVX+'장까지 저장돼요. 지금 '+L.length+'장이에요. 결과는 경기가 끝나고 새 자료가 올라오면 저절로 바뀌어요.'):E('p','','아직 저장한 조합이 없어요. AI 조합에서 조합을 짜고 저장을 누르면 여기에 모여요.'),
+  full?E('div','svw',E('b','','저장한 조합이 '+L.length+'장이에요'),E('p','',SVX+'장이 넘으면 가장 오래된 조합부터 저절로 지워져요. 끝난 회차를 지워서 자리를 만들어 주세요.'),nd?svDel('끝난 회차 '+nd+'장 모두 지우기',x=>G.some(g=>g.done&&g.rid===x.rid)):E('p','sub','아직 끝난 회차가 없어요.')):null,
+  !full&&nd?E('div','svd',E('span','','끝난 회차 조합 '+nd+'장'),svDel('모두 지우기',x=>G.some(g=>g.done&&g.rid===x.rid))):null,
+  L.length?null:btn('cta','AI 조합 짜러 가기',()=>{setR('toto');go('me');}),
+  ...G.map(g=>{const d=E('details','svg',E('summary','',E('b','',svRn(g.L[0])),E('span','sub',g.L.length+'장 · '+(g.done?'끝난 회차':'결과 기다리는 중'))),...g.L.map(x=>svCard(x)),svDel('이 회차 '+g.L.length+'장 모두 지우기',x=>x.rid===g.rid));d.open=!g.done||G.length===1;return d;}),
   L.length?E('p','sub','이 휴대폰에만 저장돼요. 휴대폰을 바꾸거나 인터넷 기록을 지우면 사라져요.'):null));}
 
 /* 2026-12-30 ① 승무패 마감: 마감 시각(RD.cl)이 지나면 조합을 못 만듦. 시각이 없으면 첫 경기 시작 시각 */
