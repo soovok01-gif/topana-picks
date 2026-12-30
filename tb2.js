@@ -184,8 +184,54 @@ const sigT=()=>solve().K.map(k=>k.join('')),sigP=()=>{const L=new Map();pcSolve(
 /* 2026-12-30 정배당이 아주 강한 경기(이길 확률 55% 이상)는 조건으로 안 바뀜. 승무패는 이변 노리기, 승부식은 이변 하나 섞기를 켜면 풀림 */
 const SF=.55,strongF=m=>{const P=prob(m);return Math.max(P[0],P[2])>=SF;},strongP=m=>{const g=m.g&&m.g.find(g=>g[0]==='승무패');if(!g||!g[6].every(x=>x>1))return false;const z=g[6].reduce((a,x)=>a+1/x,0);return Math.max(1/g[6][0],1/g[6][2])/z>=SF;},lockT=m=>strongF(m)&&!MK.S.has('up'),lockP=m=>strongP(m)&&!PM.S.has('mixup');
 
-function nav(n){const h=n==='home';if(h)try{banner();}catch(e){}$('new').hidden=!h;$('mem').hidden=h;if(n==='toto'||n==='proto')kind(n);else if(n==='cb')go('cb');else if(n==='me')go('me');else if(n==='res')go('res');nb(n==='me'?kd:n);SC(0,0);}
-function nb(n){n=n||($('mem').hidden?'home':vw==='cb'?'cb':vw==='res'?'res':kd);document.querySelectorAll('#tb button').forEach(b=>{b.dataset.n===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');});}
+
+/* ==== AI로또조합 (2026-12-31) ==== */
+let LTD=null,LTS={ord:null,th:null,busy:false,res:null,gen:null,chk:''};
+async function ltLoad(){if(LTD)return LTD;try{if(typeof PV_LT!=='undefined')LTD=PV_LT;else{const r=await fetch('data/lotto.json',{cache:'no-store'});LTD=await r.json();}}catch(e){LTD=[];}LTD=(LTD||[]).map(r=>({r:r[0],d:r[1],n:r.slice(2,8),b:r[8]})).sort((a,b)=>a.r-b.r);return LTD;}
+const ltCol=v=>v<=10?'#e3a400':v<=20?'#2a6fd0':v<=30?'#d23a3f':v<=40?'#7d838c':'#2f9a4c';
+const ltBall=(v,off)=>{const b=E('span','lt-b'+(off?' off':''),String(v));if(!off)b.style.background=ltCol(v);return b;};
+const ltBalls=(n,b,hit)=>E('div','lt-bs',n.map(v=>ltBall(v,hit&&!hit.includes(v))),b!=null?[E('span','lt-plus','+'),ltBall(b,hit&&!hit.includes(b))]:null);
+const ltRank=(n,d)=>{const h=n.filter(v=>d.n.includes(v)).length;return h===6?1:h===5&&n.includes(d.b)?2:h===5?3:h===4?4:h===3?5:0;};
+const ltFeat=n=>{const s=n.reduce((a,b)=>a+b,0),o=n.filter(v=>v%2).length;let c=0;for(let i=1;i<6;i++)if(n[i]-n[i-1]===1)c++;return{s,o,c};};
+function ltJudge(n){const L=LTD,k=n.join(','),one=L.find(d=>d.n.join(',')===k),c=[0,0,0,0,0,0];let best=null;L.forEach(d=>{const r=ltRank(n,d);c[r]++;if(r&&r<=4&&(!best||r<best.r||(r===best.r&&d.r>best.d.r)))best={r,d};});return{one,c,best};}
+function ltJudgeBox(n){const J=ltJudge(n),last=LTD[LTD.length-1].r,f=ltFeat(n);
+ return E('div','lt-box '+(J.one?'bad':'ok'),ltBalls(n),E('p','h3',J.one?'⚠ '+J.one.r+'회 1등 번호와 똑같아요':'✓ 지금까지 1등으로 나온 적 없는 번호예요'),
+  E('p','sub','1~'+last+'회에 이 번호였다면 '+['2등','3등','4등','5등'].map((t,i)=>t+' '+J.c[i+2]+'번').join(' · ')+(J.best?' · 가장 좋았던 건 '+J.best.d.r+'회 '+['','1등','2등','3등','4등'][J.best.r]:'')),
+  E('p','sub','합계 '+f.s+' · 홀 '+f.o+' : 짝 '+(6-f.o)+(f.c?' · 붙은 번호 '+f.c+'쌍':'')));}
+function ltGen(cnt){const L=LTD,past=new Set(L.map(d=>d.n.join(','))),out=[],keys=new Set();let t=0;
+ while(out.length<cnt&&t<50000){t++;const p=[...Array(45)].map((_,i)=>i+1),n=[];while(n.length<6)n.push(p.splice(Math.floor(Math.random()*p.length),1)[0]);n.sort((a,b)=>a-b);const k=n.join(','),f=ltFeat(n);
+  if(keys.has(k)||past.has(k)||f.s<100||f.s>175||f.o<2||f.o>4||f.c>1||n.filter(v=>v<=22).length<2||n.filter(v=>v<=22).length>4||!n.some(v=>v>=32))continue;keys.add(k);out.push(n);}return out;}
+function ltSpinner(){const NS='http://www.w3.org/2000/svg',cx=300,cy=300,R=250,RH=214,el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+ if(!LTS.ord)LTS.ord=[...Array(45)].map((_,i)=>i+1);if(LTS.th==null)LTS.th=Math.round(Math.random()*45)*8;
+ const svg=el('svg',{viewBox:'0 0 600 600',class:'lt-svg',role:'img','aria-label':'1부터 45까지 번호를 둥글게 놓은 돌림판'});el('circle',{cx,cy,r:R,fill:'none',stroke:'#dfe3e8','stroke-width':2},svg);
+ const BG=el('g',{},svg),B={};for(let v=1;v<=45;v++){const g=el('g',{style:'transition:transform .7s ease-in-out,opacity .3s'},BG),ring=el('circle',{cx:0,cy:0,r:21,fill:'none',stroke:'#08723f','stroke-width':4,opacity:0},g);el('circle',{cx:0,cy:0,r:16,fill:ltCol(v)},g);const t=el('text',{x:0,y:1,'text-anchor':'middle','dominant-baseline':'central',fill:'#fff','font-size':14,'font-weight':800},g);t.textContent=v;B[v]={g,ring};}
+ const HX=el('g',{},svg),poly=el('polygon',{fill:'rgba(8,114,63,.07)',stroke:'#08723f','stroke-width':3,'stroke-linejoin':'round'},HX),tp=[...Array(6)].map(()=>el('polygon',{fill:'#08723f'},HX));
+ const tOut=el('text',{x:cx,y:cy-10,'text-anchor':'middle','dominant-baseline':'central',fill:'#121417','font-size':26,'font-weight':800},svg),tSub=el('text',{x:cx,y:cy+24,'text-anchor':'middle','dominant-baseline':'central',fill:'#565c66','font-size':16},svg);
+ const res=E('div','');
+ const place=()=>LTS.ord.forEach((v,i)=>{const a=(-90+8*i)*Math.PI/180;B[v].g.style.transform=`translate(${cx+R*Math.cos(a)}px,${cy+R*Math.sin(a)}px)`;});
+ const pickN=t=>[...Array(6)].map((_,k)=>{const d=((t+60*k)%360+360)%360;return LTS.ord[Math.round(d/8)%45];});
+ function draw(t,fin){const P=[];for(let k=0;k<6;k++){const a=(t+60*k-90)*Math.PI/180,ux=Math.cos(a),uy=Math.sin(a);P.push((cx+RH*ux)+','+(cy+RH*uy));const px=-uy,py=ux,bx=cx+(RH-4)*ux,by=cy+(RH-4)*uy;tp[k].setAttribute('points',`${cx+(RH+11)*ux},${cy+(RH+11)*uy} ${bx+7*px},${by+7*py} ${bx-7*px},${by-7*py}`);}
+  poly.setAttribute('points',P.join(' '));const s=pickN(t);for(let v=1;v<=45;v++){const on=s.includes(v);B[v].ring.setAttribute('opacity',on?1:0);B[v].g.style.opacity=on?1:.3;}
+  const n=s.slice().sort((a,b)=>a-b);tOut.textContent=n.join(' ');const f=ltFeat(n);tSub.textContent='합계 '+f.s+' · 홀 '+f.o+' : 짝 '+(6-f.o);if(fin){LTS.res=n;res.replaceChildren(ltJudgeBox(n));}}
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,snap=t=>Math.round(t/8)*8;
+ function go(tg,dur){if(LTS.busy)return;if(reduce||!dur){LTS.th=tg;draw(tg,1);return;}LTS.busy=true;const s=LTS.th,t0=performance.now();(function f(now){const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);LTS.th=s+(tg-s)*e;draw(LTS.th,p>=1);if(p<1)requestAnimationFrame(f);else{LTS.th=tg;LTS.busy=false;}})(t0);}
+ const row=E('div','lt-row',btn('m','🎯 돌리기',()=>go(snap(LTS.th+720+Math.random()*720),2600)),btn('','🔀 번호 섞기',()=>{if(LTS.busy)return;const o=LTS.ord;for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]];}place();draw(LTS.th,1);}),btn('','처음 순서로',()=>{if(LTS.busy)return;LTS.ord=[...Array(45)].map((_,i)=>i+1);place();draw(LTS.th,1);}));
+ setTimeout(()=>{place();draw(LTS.th,1);},0);return E('section','',E('h2','','🎯 돌림판'),E('p','sub','돌리면 육각형 꼭짓점 6개가 가리키는 번호가 뽑혀요. 번호를 섞어서 돌릴 수도 있어요.'),svg,row,res);}
+async function ltView(R){R.replaceChildren(E('section','f',E('h1','','AI로또조합'),E('p','sub','불러오는 중…')));await ltLoad();if(!LTD.length){R.replaceChildren(E('section','f',E('h1','','AI로또조합'),E('p','','로또 번호 자료가 아직 없어요.'),btn('cta','첫 화면으로',()=>nav('home'))));return;}
+ const last=LTD[LTD.length-1],cnt=Array(46).fill(0);LTD.forEach(d=>d.n.forEach(v=>cnt[v]++));const ord=[...Array(45)].map((_,i)=>i+1).sort((a,b)=>cnt[b]-cnt[a]||a-b);
+ const gen=E('div','lt-cb');const paintGen=()=>gen.replaceChildren(...(LTS.gen||[]).map((n,i)=>{const J=ltJudge(n);return E('div','',E('div','lt-hd',E('b','',(i+1)+'번 조합'),E('span','sub',J.one?'⚠ 과거 1등과 같음':'✓ 1등으로 나온 적 없음')),ltBalls(n));}));
+ const inp=E('input','lt-in');inp.inputMode='numeric';inp.placeholder='예: 3 11 19 27 33 42';inp.value=LTS.chk;inp.setAttribute('aria-label','내 번호 6개');const chkOut=E('div','');
+ const doChk=()=>{LTS.chk=inp.value;const n=[...new Set((inp.value.match(/\d+/g)||[]).map(Number).filter(v=>v>=1&&v<=45))].sort((a,b)=>a-b);if(n.length!==6){chkOut.replaceChildren(E('p','sub','1부터 45 사이의 서로 다른 번호 6개를 넣어 주세요.'));return;}chkOut.replaceChildren(ltJudgeBox(n));};
+ R.replaceChildren(E('section','f',E('h1','','AI로또조합'),E('div','lt-box',E('div','lt-hd',E('b','h3','최근 '+last.r+'회'),E('span','sub',last.d)),ltBalls(last.n,last.b))),
+  ltSpinner(),
+  E('section','',E('h2','','🤖 AI 조합'),E('p','sub','지난 '+last.r+'회 당첨 번호의 모양(번호 합계, 홀짝, 낮은 번호와 높은 번호 비율)에 맞추고, 과거 1등 번호와 남들이 많이 고르는 생일 번호(1~31)만으로 된 조합은 빼서 골라 드려요.'),btn('cta','AI 조합 5개 만들기',()=>{LTS.gen=ltGen(5);paintGen();}),gen),
+  E('section','',E('h2','','🔍 내 번호 검사'),E('p','sub','번호 6개를 넣으면 과거 1등 번호와 같은지, 지난 회차에 샀다면 몇 등이었을지 알려 드려요.'),inp,E('div','lt-row',btn('m','검사하기',doChk)),chkOut),
+  E('section','',E('h2','','📊 많이 나온 번호 · 적게 나온 번호'),E('p','sub','1~'+last.r+'회 당첨 번호 6개 기준(보너스 제외)'),E('p','h3','많이 나온 번호'),ltBalls(ord.slice(0,6)),E('p','sub',ord.slice(0,6).map(v=>v+'번 '+cnt[v]+'회').join(' · ')),E('p','h3','적게 나온 번호'),ltBalls(ord.slice(-6).reverse()),E('p','sub',ord.slice(-6).reverse().map(v=>v+'번 '+cnt[v]+'회').join(' · '))),
+  E('div','safe',E('b','','재미로 즐기세요.'),E('br'),'로또는 매번 새로 뽑는 추첨이라 어떤 번호든 1등 확률은 약 814만분의 1로 같아요. 많이 나온 번호나 AI 조합이 더 잘 맞는 건 아니에요. 로또는 만 19세 이상만 살 수 있어요.'));
+ paintGen();if(LTS.chk)doChk();}
+
+function nav(n){const h=n==='home';if(h)try{banner();}catch(e){}$('new').hidden=!h;$('mem').hidden=h;if(n==='toto'||n==='proto')kind(n);else if(n==='cb')go('cb');else if(n==='me')go('me');else if(n==='res')go('res');else if(n==='lt')go('lt');nb(n==='me'?kd:n);SC(0,0);}
+function nb(n){n=n||($('mem').hidden?'home':vw==='cb'?'cb':vw==='res'?'res':vw==='lt'?'lt':kd);document.querySelectorAll('#tb button').forEach(b=>{b.dataset.n===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');});}
 document.querySelectorAll('#tb button').forEach(b=>b.onclick=()=>nav(b.dataset.n));
 $('fz').onclick=()=>{const on=document.documentElement.dataset.big!=='1';document.documentElement.dataset.big=on?'1':'';$('fz').setAttribute('aria-pressed',String(on));$('fz').textContent=on?'글씨 보통':'글씨 크게';};
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(MF.pass.acct);say('계좌번호를 복사했어요');}catch(x){say('복사가 안 돼요. 번호를 길게 눌러 복사하세요');}};
