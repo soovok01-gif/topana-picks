@@ -1,8 +1,3 @@
-const nowT=()=>typeof PV_M!=='undefined'?Date.parse(MF.at):Date.now(),koOf=m=>{const[d,t]=m.d.split(' '),[a,b]=d.split('.').map(Number),y=new Date(MF.at).getFullYear(),k=s=>Date.parse(s+'-'+String(a).padStart(2,'0')+'-'+String(b).padStart(2,'0')+'T'+t+':00+09:00');let x=k(y);if(x<Date.parse(MF.at)-1.5e10)x=k(y+1);return x;};
-const lineN=g=>{const n=nums(g[1]);return(/-/.test(g[1])?-1:1)*(n[0]||0);},outN=(g,j)=>g[0]==='언더오버'?(j?'오버':'언더'):O3[j];
-/* 점수 하나(홈 x, 원정 y)에서 그 픽이 맞는지 */
-const okS=(g,j,x,y)=>{if(g[0]==='언더오버')return j?x+y>lineN(g):x+y<lineN(g);const d=x-y+(g[0]==='핸디캡'?lineN(g):0);return j===0?d>0:j===1?d===0:d<0;};
-const poi=(l,k)=>{let r=Math.exp(-l);for(let i=1;i<=k;i++)r*=l/i;return r;};
 function legs(){const on=k=>PM.S.has(k),st=TY.find(t=>t[0]===PM.ty),L=[];N.forEach((m,mi)=>{if(koOf(m)<=nowT())return;if(PM.lg.size&&!PM.lg.has(m.lg))return;if(PM.tm!=='all'&&tmOf(m)!==PM.tm)return;
  let H=lockP(m)?[]:cdHit(m,PM.F),UPB=strongP(m)&&on('mixup')?1.7:1;let f=0,dr=0,dg=0;const isX=z=>typeof z[1]==='string'&&/^(ov|un|b0|b2)$/.test(z[1]),g1=m.g.find(g=>g[0]==='승무패'),fv=g1&&g1[6][0]>1&&g1[6][2]>1?(g1[6][0]<=g1[6][2]?'b0':'b2'):null,HX=cdHit(m,PM.F).filter(isX).filter(z=>!lockP(m)||/ov|un/.test(z[1])||z[1]===fv);H=H.filter(z=>!isX(z));
  H.forEach(([n,j])=>{const W=(CW[n]||1)*UPB,p=(CDX.has(n)?2:1)*W;if(j===0)f+=p;else if(j===2)f-=p;else if(j===1)dr+=W;else if(j==='nd')dr-=W;else dg+=W;});
@@ -118,9 +113,25 @@ function svCard(x,open){const r=svRes(x),t=new Date(x.at),to=x.kind==='toto',lab
   r.w&&r.w<x.l.length?E('p','sub','지금까지 '+r.n+'개 맞고 '+r.b+'개 빗나갔어요.'):null,to&&r.st==='y'?E('p','sub','당첨금은 베트맨에서 확인하세요.'):null,body,del);}
 const svRn=x=>(x.kind==='toto'?'승무패 ':'승부식 ')+String(x.rid||'').split('_')[1]+'회';
 function svDel(t,f){const b=btn('lk sdel',t,()=>{if(b.dataset.s){const y=$('sc').scrollTop;svP(svG().filter(x=>!f(x)));mem();SC(0,y);say('지웠어요');}else{b.dataset.s=1;b.textContent='한 번 더 누르면 지워요';}});return b;}
+/* 경기 결과: 회차를 골라 점수와 AI가 고른 것의 적중을 봄. 점수는 PC가 새 자료를 올릴 때 바뀜 */
+const RS={i:0,more:false,f:'all'};
+function results(R){const L=D.R||[];if(!L.length){R.replaceChildren(E('section','f',E('h1','','경기 결과'),E('p','','아직 올라온 결과가 없어요. 경기가 끝나고 새 자료가 올라오면 여기에 보여요.'),btn('cta o','첫 화면으로',()=>nav('home'))));return;}
+ if(RS.i>=L.length)RS.i=0;const rr=L[RS.i],M=rr.m,end=M.filter(m=>m.s).length,P=M.flatMap(m=>m.s?m.p:[]),H=P.filter(q=>q[1]).length,dn=end===M.length;
+ const F=M.filter(m=>RS.f==='all'?1:RS.f==='y'?m.s&&m.p.some(q=>q[1]):RS.f==='x'?m.s&&m.p.length&&!m.p.some(q=>q[1]):!m.s),V=RS.more?F:F.slice(0,12);
+ const fb=(k,t,n)=>{const b=btn('',t+' '+n,()=>{RS.f=k;RS.more=false;mem();});b.setAttribute('aria-pressed',String(RS.f===k));return b;};
+ R.replaceChildren(E('section','f',E('h1','','경기 결과'),E('p','sub','끝난 경기 점수와 AI가 고른 것이 맞았는지 보여 줘요. 점수는 새 자료가 올라올 때 바뀌어요.'),
+  E('div','ch rch',L.map((x,i)=>{const e=x.m.filter(m=>m.s).length,b=btn('',x.n,()=>{RS.i=i;RS.more=false;RS.f='all';mem();});b.append(E('small','',e===x.m.length?'끝남':e+'/'+x.m.length+' 끝남'));b.setAttribute('aria-pressed',String(i===RS.i));return b;})),
+  E('div','rsum',E('div','',E('b','',end+'/'+M.length),E('span','',dn?'모두 끝남':'끝난 경기')),E('div','',E('b','',H+'/'+P.length),E('span','','AI가 고른 것 적중')),E('div','',E('b','',P.length?Math.round(H/P.length*100)+'%':'–'),E('span','','적중률'))),
+  E('div','mt2 rflt',fb('all','전체',M.length),fb('y','맞힌 경기',M.filter(m=>m.s&&m.p.some(q=>q[1])).length),fb('x','빗나간 경기',M.filter(m=>m.s&&m.p.length&&!m.p.some(q=>q[1])).length),...(dn?[]:[fb('w','점수 없음',M.length-end)])),
+  ...V.map(m=>E('div','mc rsc',E('div','sub',m.d),E('div','rsl',E('span','',m.h),E('b','rss'+(m.s?'':' z'),m.s?m.s[0]+' : '+m.s[1]:'점수 없음'),E('span','',m.a)),
+   m.p.length?E('div','rsp',E('small','','AI가 고른 것'),...m.p.map(q=>E('span','p '+(!m.s?'z':q[1]?'y':'x'),(m.s?(q[1]?'⭕ ':'❌ '):'')+q[0]))):null,
+   m.s&&m.w?E('p','ai2','🧠 '+m.w):null)),
+  F.length>V.length?btn('cta o','나머지 '+(F.length-V.length)+'경기 더 보기',()=>{RS.more=true;mem();}):null,
+  F.length?null:E('p','sub','해당하는 경기가 없어요.'),
+  E('p','sub','지난 결과는 참고용이에요. 앞으로의 결과를 보장하지 않아요.')));}
 function saver(R){const L=svG(),A=L.map(x=>svRes(x).st),c=k=>A.filter(x=>x===k).length,G=[];L.forEach(x=>{let g=G.find(g=>g.rid===x.rid);if(!g)G.push(g={rid:x.rid,L:[]});g.L.push(x);});G.forEach(g=>g.done=g.L.every(x=>svRes(x).st!=='wait'));if(SVF){SVF=0;svP(L);}
  const nd=G.filter(g=>g.done).reduce((a,g)=>a+g.L.length,0),full=L.length>=SVW;
- R.replaceChildren(E('section','f',E('h1','','저장'),L.length?E('div','sg',...[['wait','기다리는 중'],['y','맞음'],['x','빗나감']].map(([k,t])=>E('div','',E('b','',String(c(k))),E('span','',t)))):null,
+ R.replaceChildren(E('section','f',E('h1','','저장'),(D.R||[]).length?btn('lk gor','📋 지난 회차 경기 결과 보기',()=>nav('res')):null,L.length?E('div','sg',...[['wait','기다리는 중'],['y','맞음'],['x','빗나감']].map(([k,t])=>E('div','',E('b','',String(c(k))),E('span','',t)))):null,
   L.length?E('p','sub','조합은 '+SVX+'장까지 저장돼요. 지금 '+L.length+'장이에요. 결과는 경기가 끝나고 새 자료가 올라오면 저절로 바뀌어요.'):E('p','','아직 저장한 조합이 없어요. AI 조합에서 조합을 짜고 저장을 누르면 여기에 모여요.'),
   full?E('div','svw',E('b','','저장한 조합이 '+L.length+'장이에요'),E('p','',SVX+'장이 넘으면 가장 오래된 조합부터 저절로 지워져요. 끝난 회차를 지워서 자리를 만들어 주세요.'),nd?svDel('끝난 회차 '+nd+'장 모두 지우기',x=>G.some(g=>g.done&&g.rid===x.rid)):E('p','sub','아직 끝난 회차가 없어요.')):null,
   !full&&nd?E('div','svd',E('span','','끝난 회차 조합 '+nd+'장'),svDel('모두 지우기',x=>G.some(g=>g.done&&g.rid===x.rid))):null,
@@ -152,7 +163,7 @@ const sigT=()=>solve().K.map(k=>k.join('')),sigP=()=>{const L=new Map();pcSolve(
 /* 2026-12-30 정배당이 아주 강한 경기(이길 확률 55% 이상)는 조건으로 안 바뀜. 승무패는 이변 노리기, 승부식은 이변 하나 섞기를 켜면 풀림 */
 const SF=.55,strongF=m=>{const P=prob(m);return Math.max(P[0],P[2])>=SF;},strongP=m=>{const g=m.g&&m.g.find(g=>g[0]==='승무패');if(!g||!g[6].every(x=>x>1))return false;const z=g[6].reduce((a,x)=>a+1/x,0);return Math.max(1/g[6][0],1/g[6][2])/z>=SF;},lockT=m=>strongF(m)&&!MK.S.has('up'),lockP=m=>strongP(m)&&!PM.S.has('mixup');
 
-function nav(n){const h=n==='home';if(h)try{banner();}catch(e){}$('new').hidden=!h;$('mem').hidden=h;if(n==='toto'||n==='proto')kind(n);else if(n==='cb')go('cb');else if(n==='me')go('me');nb(n);SC(0,0);}
+function nav(n){const h=n==='home';if(h)try{banner();}catch(e){}$('new').hidden=!h;$('mem').hidden=h;if(n==='toto'||n==='proto')kind(n);else if(n==='cb')go('cb');else if(n==='me')go('me');else if(n==='res')go('res');nb(n);SC(0,0);}
 function nb(n){n=n||($('mem').hidden?'home':vw==='cb'?'cb':vw==='me'||vw==='try'?'me':kd);document.querySelectorAll('#tb button').forEach(b=>{b.dataset.n===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');});}
 document.querySelectorAll('#tb button').forEach(b=>b.onclick=()=>nav(b.dataset.n));
 $('fz').onclick=()=>{const on=document.documentElement.dataset.big!=='1';document.documentElement.dataset.big=on?'1':'';$('fz').setAttribute('aria-pressed',String(on));$('fz').textContent=on?'글씨 보통':'글씨 크게';};
@@ -171,7 +182,7 @@ function banner(){const el=$('ban');if(!el)return;const w=window.BAN||'auto',L=b
  const im=BIMG[tx.s],ic=E('div','bni');if(im){ic.className='bnim';const g=E('img');g.src=im;g.alt='';g.decoding='async';ic.append(g);}else ic.innerHTML=BSV[tx.s];const b=btn('cta bngo',D.ok?tx.b:'이용 안내 보기',()=>{if(!D.ok){const j=$('join');if(j)$('sc').scrollTop+=j.getBoundingClientRect().top-$('sc').getBoundingClientRect().top;return;}const T=D.toto&&D.toto[0],P=D.proto&&D.proto[0];if(T&&!tClosed(T))start('toto');else if(P&&P.m.some(m=>koOf(m)>nowT()))start('proto');else say('지금 열린 회차가 없어요. 새 회차가 나오면 여기에 올라와요.');});
  el.replaceChildren(E('div','bn bn'+tx.s+(im?' bimg':''),...(im?[ic]:[]),E('div','bnt',E('small','bne',tx.e),E('b','bnh',...tx.h.split('\n').flatMap((x,i)=>i?[E('br'),x]:[x]))),E('p','bnp',tx.p),...(im?[]:[ic]),b,E('p','bns','참고용이에요. 결과를 보장하지 않아요.')));}
 
-function home(){const q=MF.pass||{},k=!D.ok;$('join').hidden=!k;$('now').hidden=true;hero();try{banner();}catch(e){console.warn(e);}$('nows').textContent=MF.lock?'코드 확인됨. 바로 볼 수 있어요.':'코드 없이 바로 볼 수 있어요.';
+function home(){const q=MF.pass||{},k=!D.ok;$('join').hidden=!k;$('now').hidden=true;hero();if($('gores')){$('gores').hidden=!(D.R||[]).length;$('gores').onclick=()=>nav('res');}try{banner();}catch(e){console.warn(e);}$('nows').textContent=MF.lock?'코드 확인됨. 바로 볼 수 있어요.':'코드 없이 바로 볼 수 있어요.';
  $('nowb').replaceChildren(...(D.ok?[...D.toto.map(r=>[r,'toto']),...D.proto.map(r=>[r,'proto'])].map(([r,t],i)=>{const b=btn('cta'+(i?' o':''),r.n+' · '+r.m.length+'경기',()=>{ri[t]=D[t].indexOf(r);nav(t);});b.style.marginBottom='10px';return b;}):[]));if(D.ok&&!D.toto.length&&!D.proto.length)$('nows').textContent='지금 올라온 픽이 없어요. 새 회차가 나오면 여기에 올라와요.';
  const n=String(q.price||'').replace(/[^\d]/g,'');$('pp').textContent=n?(+n).toLocaleString():'';$('pb').textContent=(q.bank||'')+' · 예금주 '+(q.holder||'');$('pa').textContent=q.acct||'';const t=String(q.cs||'').replace(/[^\d]/g,'');$('tel').textContent=q.cs||'';$('tel').href='tel:'+t;$('sms').href='sms:'+t+(/iPhone|iPad|Mac/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent('[토박사] '+(q.name||'이용권')+' 입금했습니다. 성함: ');}
 (async()=>{try{const r=await fetch('data/m.json',{cache:'no-store'});MF=await r.json();
