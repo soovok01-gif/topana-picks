@@ -1,24 +1,47 @@
-
-function withP(ap,f){const sv={amt:PM.amt,cnt:PM.cnt,ty:PM.ty,fold:PM.fold,S:PM.S,F:PM.F,ai:PM.ai,ban:PM.ban,alt:PM.alt};Object.assign(PM,{amt:ap.amt,cnt:ap.cnt,ty:ap.ty,fold:ap.fold,S:new Set(ap.S),F:new Set(ap.F),ai:ap.ai,ban:new Set(ap.ban),alt:0});try{return f();}finally{Object.assign(PM,sv);}}
-function pmaker(R,tabs){if(PM.id!==RD.id){pmInit();PM.ap=snapP();}if(!PM.ap)PM.ap=snapP();
- const ap=PM.ap,dirty=keyT(snapP())!==keyT(ap),S=withP(ap,pcSolve),O=S.out,each=O.length?Math.floor(ap.amt/ap.cnt/100)*100:0,sum=each*O.length,st=TY.find(t=>t[0]===PM.ty);
+const snapP=()=>({amt:PM.amt,cnt:PM.cnt,ty:PM.ty,fold:PM.fold,S:[...PM.S].sort(),F:[...PM.F].sort(),ai:!!PM.ai,ban:[...PM.ban].sort(),dy:PM.dy||'',tm:PM.tm||'all',lg:[...PM.lg].sort(),kd:[...PM.kd].sort(),auto:!!PM.auto});
+function withP(ap,f){const sv={amt:PM.amt,cnt:PM.cnt,ty:PM.ty,fold:PM.fold,S:PM.S,F:PM.F,ai:PM.ai,ban:PM.ban,alt:PM.alt,dy:PM.dy,tm:PM.tm,lg:PM.lg,kd:PM.kd,auto:PM.auto};Object.assign(PM,{amt:ap.amt,cnt:ap.cnt,ty:ap.ty,fold:ap.fold,S:new Set(ap.S),F:new Set(ap.F),ai:ap.ai,ban:new Set(ap.ban),alt:0,dy:ap.dy||'',tm:ap.tm||'all',lg:new Set(ap.lg||[]),kd:new Set(ap.kd&&ap.kd.length?ap.kd:['승무패','핸디캡','언더오버']),auto:!!ap.auto});try{return f();}finally{Object.assign(PM,sv);}}
+/* 날짜 칩: '01.02' → '1월 2일(토)' */
+const lgS=l=>{const x=String(l||'').replace(/^(잉글랜드|스페인|이탈리아|독일|프랑스|호주|일본|네덜란드|포르투갈|스코틀랜드|벨기에|튀르키예|사우디|미국|한국|중국)\s+/,'');return x==='프리미어리그'&&/^잉글랜드/.test(l)?'EPL':x;},dyOf=m=>m.d.split(' ')[0],dyLab=d=>{const[a,b]=d.split('.').map(Number),x=new Date(new Date(MF.at).getFullYear(),a-1,b);if(x-Date.parse(MF.at)<-200*864e5)x.setFullYear(x.getFullYear()+1);return a+'월 '+b+'일('+'일월화수목금토'[x.getDay()]+')';};
+/* AI가 알아서: 시작 전 경기가 묶음 수 이상 있는 날마다, 묶음 수(노리는 방식 기본 ±1)를 바꿔 가며 가장 좋은 한 장이 나오는 날·경기 수를 고름 */
+function pmAuto(){const sv={dy:PM.dy,fold:PM.fold,tm:PM.tm,lg:PM.lg,cnt:PM.cnt,alt:PM.alt},f0=(TY.find(t=>t[0]===PM.ty)||[])[3]||3,FS=PM.ty==='draw'?[2]:[f0-1,f0,f0+1].filter(f=>f>=2&&f<=4);
+ const up=N.filter(m=>koOf(m)>nowT()),D=[...new Set(up.map(dyOf))];let best=null;
+ try{PM.tm='all';PM.lg=new Set();PM.cnt=1;PM.alt=0;for(const d of D){const n=up.filter(m=>dyOf(m)===d).length;for(const f of FS){if(n<f)continue;PM.dy=d;PM.fold=f;const R=pcSolve(),x=R.out[0];if(x&&(!best||x.s>best.s))best={dy:d,fold:f,s:x.s,lg:x.c.map(l=>l.m.lg)};}}
+  if(!best)for(const f of FS){PM.dy='';PM.fold=f;const x=pcSolve().out[0];if(x&&(!best||x.s>best.s))best={dy:'',fold:f,s:x.s,lg:x.c.map(l=>l.m.lg)};}}
+ finally{Object.assign(PM,sv);}return best;}
+function pSolve(){if(PM.auto){const a=pmAuto();if(a){PM.dy=a.dy;PM.fold=a.fold;PM.tm='all';PM.lg=new Set();}const R=pcSolve();R.auto=a;return R;}return pcSolve();}
+function pmaker(R,tabs){if(PM.id!==RD.id){pmInit();PM.ap=snapP();}if(PM.ty==='draw'){PM.ty='mix';PM.fold=3;}if(!PM.ap)PM.ap=snapP();if(PM.ap.ty==='draw')PM.ap=snapP();
+ const ap=PM.ap,dirty=keyT(snapP())!==keyT(ap),S=withP(ap,pSolve),O=S.out,each=O.length?Math.floor(ap.amt/O.length/100)*100:0,sum=each*O.length,st=TY.find(t=>t[0]===PM.ty);
  const re=f=>()=>{f();const y=$('sc').scrollTop;mem();SC(0,y);},opt=(t,sub,o,f)=>{const b=btn('',t,re(f));if(sub)b.append(E('small','',sub));b.setAttribute('aria-pressed',String(o));return b;},set=v=>{PM.amt=Math.max(1000,Math.min(100000,v));PM.cnt=Math.min(PM.cnt,Math.floor(PM.amt/1000));};
  const toPk=()=>setTimeout(()=>{const e=$('mem').querySelector('.rs');if(e)$('sc').scrollTop+=e.getBoundingClientRect().top-$('sc').getBoundingClientRect().top;},30);
  const show=()=>aiLoad('AI가 다시 생각하고 있어요',['바꾼 조건 읽는 중','경기마다 다시 따져 보는 중','묶을 경기 다시 고르는 중','배당 맞춰 보는 중'],2400,()=>{PM.ap=snapP();mem();toPk();});
- const key=L=>new Set(L.flatMap(x=>x.c.map(l=>l.id+':'+l.j))),nPk=dirty?(()=>{const A=key(O),B=key(pcSolve().out);return [...B].filter(z=>!A.has(z)).length;})():0;
- const nCh=(()=>{const a=snapP(),d=[];if(a.ty!==ap.ty)d.push('노리는 방식');if(keyT(a.F)!==keyT(ap.F)||keyT(a.S)!==keyT(ap.S))d.push('조건');if(a.amt!==ap.amt||a.cnt!==ap.cnt)d.push('금액');return d;})();
+ const key=L=>new Set(L.flatMap(x=>x.c.map(l=>l.id+':'+l.j))),nPk=dirty?(()=>{const A=key(O),B=key(pSolve().out);return [...B].filter(z=>!A.has(z)).length;})():0;
+ const nCh=(()=>{const a=snapP(),d=[];if(a.ty!==ap.ty)d.push('노리는 방식');if(a.auto!==ap.auto||a.dy!==ap.dy||a.tm!==ap.tm||keyT(a.lg)!==keyT(ap.lg)||keyT(a.kd)!==keyT(ap.kd)||(a.fold!==ap.fold&&a.ty===ap.ty))d.push('경기 고르기');if(keyT(a.F)!==keyT(ap.F)||keyT(a.S)!==keyT(ap.S))d.push('조건');if(a.amt!==ap.amt||a.cnt!==ap.cnt)d.push('금액');return d;})();
  const pkb=()=>dirty?E('div','pkn',E('p','',E('b','',nCh.join('·')+'을 바꿨어요. '+(nPk?'경기 '+nPk+'개가 바뀌어요.':'경기는 그대로예요.')),' 픽 보기를 누르면 AI가 다시 짜요.'),btn('cta pkgo','픽 보기',show)):null;
  const slip=(x,i)=>E('div','mc pslip',E('div','ah',E('b','',O.length>1?(i+1)+'장':'AI 조합'),E('b','big2',x.od.toFixed(2)+'배')),E('p','pw',won(each)+' 사서 맞으면 ',E('b','',won(Math.floor(each*x.od)))),
   ...x.c.map(l=>E('div','lg',E('div','rl',btn('mkn',l.m.h+' : '+l.m.a+' ›',()=>go('one',l.mi)),E('span','',l.od.toFixed(2))),E('b','g2',plainL(l.m,l.g,l.j)),E('span','sub gl',l.m.d+' · '+gameL(l.m,l.g)),dots(Math.min(.95,l.p+Math.max(-.08,Math.min(.08,l.s*.04)))),E('p','ai2',aiSayP(l)),btn('lk','이 경기 빼고 다시 짜기',re(()=>{PM.ban.add(l.id);ap.ban=[...new Set([...ap.ban,l.id])].sort();})))),
   O.length>1?btn('lk','이 장만 저장',()=>svAdd([svProto(x,each)])):null);
  R.replaceChildren(
-  E('section','f mk2',tabs,E('p','sub',TTn()),E('h2','','어떻게 노릴까요?'),E('div','ks',TY.map(([k,t,d,f])=>opt(t,'',PM.ty===k,()=>{PM.ty=k;PM.fold=f;}))),E('p','sub tyd',st[2]+(PM.ty==='safe'?' · 안전하게도 길게 보면 산 돈보다 적게 돌아와요.':PM.ty==='draw'||PM.ty==='bomb'?' · 잘 안 맞는 대신 크게 노려요. 작은 금액으로만 하세요.':'')),
-   cdBox(PM.F,opt,re,0),pkb()),
+  E('section','f mk2',tabs,E('p','sub',TTn()),E('h2','','어떻게 노릴까요?'),E('div','ks k4ty',TY.filter(t=>t[0]!=='draw').map(([k,t,d,f])=>opt(t,'',PM.ty===k,()=>{PM.ty=k;PM.fold=f;}))),E('p','sub tyd',st[2]+(PM.ty==='safe'?' · 안전하게도 길게 보면 산 돈보다 적게 돌아와요.':PM.ty==='draw'||PM.ty==='bomb'?' · 잘 안 맞는 대신 크게 노려요. 작은 금액으로만 하세요.':'')),
+   (()=>{const up=N.filter(m=>koOf(m)>nowT()),man=f=>()=>{PM.auto=false;f();},
+   cn=(k,v)=>up.filter(m=>k==='dy'?dyOf(m)===v:k==='tm'?tmOf(m)===v:m.lg===v).length,
+   ch=(t,n,on,f,dis)=>{const b=btn('',t+(n!=null?' '+n:''),re(f));b.setAttribute('aria-pressed',String(on));if(dis){b.disabled=true;}return b;},
+   row=(lab,...b)=>E('div','prow',E('span','plab',lab),E('div','fr',...b)),
+   D=[...new Set(up.map(dyOf))],LG=[...new Set(up.map(m=>m.lg))].filter(Boolean).sort((a,b)=>cn('lg',b)-cn('lg',a)),A=S.auto,
+   fit=up.filter(m=>(!PM.dy||dyOf(m)===PM.dy)&&(PM.tm==='all'||tmOf(m)===PM.tm)&&(!PM.lg.size||PM.lg.has(m.lg))).length;
+  return E('section','pick',E('h2','','어떤 경기로 묶을까요?'),
+   row('',ch('AI가 알아서',null,!!PM.auto,()=>{PM.auto=!PM.auto;if(PM.auto){PM.dy='';PM.tm='all';PM.lg=new Set();}})),
+   PM.auto?E('p','sub pai',A&&ap.auto?'AI가 '+(A.dy?dyLab(A.dy):'모든 날')+' · '+A.fold+'경기 묶음으로 골랐어요'+(A.lg&&A.lg.length?' ('+[...new Set(A.lg.map(lgS))].slice(0,2).join('·')+' 위주)':''):'픽 보기를 누르면 AI가 날짜와 묶는 경기 수를 골라요'):null,
+   row('날짜',ch('모든 날',null,!PM.auto&&!PM.dy,man(()=>{PM.dy='';})),...D.map(d=>ch(dyLab(d),cn('dy',d),!PM.auto&&PM.dy===d,man(()=>{PM.dy=d;})))),
+   row('시간대',...TMS.map(([k,t])=>ch(t,k==='all'?null:cn('tm',k),!PM.auto&&PM.tm===k,man(()=>{PM.tm=k;}),k!=='all'&&!cn('tm',k)))),
+   row('리그',ch('전체',null,!PM.auto&&!PM.lg.size,man(()=>{PM.lg=new Set();})),...LG.map(l=>ch(lgS(l),cn('lg',l),!PM.auto&&PM.lg.has(l),man(()=>{PM.lg.has(l)?PM.lg.delete(l):PM.lg.add(l);})))),
+   row('묶는 경기',...[2,3,4].map(f=>ch(f+'경기',null,!PM.auto&&PM.fold===f,man(()=>{PM.fold=f;}),PM.ty==='draw'&&f!==2))),
+   row('게임 종류',...['승무패','핸디캡','언더오버'].map(k=>ch(k,null,PM.kd.has(k),()=>{if(PM.kd.has(k)){if(PM.kd.size>1)PM.kd.delete(k);else say('게임 종류는 하나 이상 골라야 해요');}else PM.kd.add(k);})),ch('언더오버 많이',null,PM.S.has('ou'),()=>{PM.S.has('ou')?PM.S.delete('ou'):PM.S.add('ou');})),
+   PM.auto?null:E('p','sub pfit','조건에 맞는 시작 전 경기 '+fit+'개'+(fit<PM.fold?' · 묶는 경기 수보다 적어서 조합이 안 나와요':'')));})(),cdBox(PM.F,opt,re,0),pkb()),
   E('section','rs'+(dirty?' dim':''),E('h2','','AI 조합'),pkb(),O.length?E('p','sub',TY.find(t=>t[0]===ap.ty)[1]+' · '+ap.fold+'경기 묶음 · '+O.length+'장 · '+won(sum)+(O.length<ap.cnt?' · 조건에 맞는 조합이 '+O.length+'장뿐이에요':'')):E('p','xn','조건에 맞는 조합이 없어요. 조건을 하나 빼 보세요.'),
    ...O.map(slip),O.length?E('div','k2b',btn('cta o','판매점에서 보기',()=>shopP(O)),btn('cta o','카톡으로 보내기',()=>shareX(shTxtP(O)))):null,
    ap.ban.length?btn('cta o re','뺀 경기 '+ap.ban.length+'개 다시 넣기',re(()=>{PM.ban.clear();ap.ban=[];})):null,btn('cta o re','처음 조합으로 되돌리기',()=>{pmInit();PM.ap=snapP();PM.go=RD.id;const y=$('sc').scrollTop;mem();SC(0,y);}),E('p','sub','사기 전에 베트맨에서 배당을 다시 확인하세요.')),
   E('section','mk3',E('h2','','금액과 장 수'),E('div','am',btn('','−',re(()=>set(PM.amt-1000))),E('b','',won(PM.amt)),btn('','+',re(()=>set(PM.amt+1000)))),E('div','ks k3',[1000,5000,10000,30000,50000].map(v=>opt(won(v),'',PM.amt===v,()=>set(v)))),
-   E('p','sub','몇 장으로 나눌까요?'),E('div','ks k4',[1,2,3,5].map(v=>{const b=opt(v+'장',won(Math.floor(PM.amt/v/100)*100)+'씩',PM.cnt===v,()=>PM.cnt=v);b.disabled=PM.amt/v<1000;return b;}))));
+   E('p','sub','몇 장으로 나눌까요?'),E('div','ks k4',[1,2,3,5].map(v=>{const lack=S.mx&&v>S.mx,b=opt(v+'장',lack?'경기 부족':won(Math.floor(PM.amt/v/100)*100)+'씩',PM.cnt===v,()=>PM.cnt=v);b.disabled=PM.amt/v<1000||lack;return b;})),S.mx&&ap.cnt>S.mx?E('p','sub cnt-warn','지금 조건에서는 경기가 겹치지 않게 '+S.mx+'장까지만 만들 수 있어서 '+O.length+'장으로 나눴어요.'):null));
  const bar=btn('mb'+(dirty?' mbd':''),'',dirty?show:()=>{if(O.length)svAdd(O.map(x=>svProto(x,each)));else say('저장할 조합이 없어요');});
  if(dirty)bar.append(E('span','',E('b','',nPk?'경기 '+nPk+'개 바뀜':'경기 그대로'),E('small','',' · '+nCh.join('·')+' 바뀜')),E('b','','픽 보기'));else bar.append(E('b','',won(sum||ap.amt)+(O.length>1?' · '+O.length+'장':'')),E('b','',O.length>1?'모두 저장하기':'지금 조합 저장하기'));
  R.append(bar);limWrap(R,bar);flashR(R,'P',O.map(x=>x.c.map(l=>l.id+':'+l.j).join(',')),'.rs .mc');
@@ -78,7 +101,7 @@ function hero(){const T=D.ok?D.toto[0]:null,P=D.ok?D.proto[0]:null,left=P?P.m.fi
  if(T)B.push(tClosed(T)?E('div','cta hb o hx',E('span','',E('b','',T.n),E('small','',(T.cl?T.cl+' ':'')+'마감됐어요')),E('span','','다음 회차 기다림')):big(T,'14경기'+(T.cl?' · '+T.cl+' 마감':''),'toto',0));if(P)B.push(big(P,left?left+'경기 남음':'모두 시작했어요','proto',1));
  if(D.ok&&!B.length)B.push(E('p','','지금 올라온 회차가 없어요. 새 회차가 나오면 여기에 올라와요.'));if(!D.ok)B.push(btn('cta','입장 코드 넣고 시작하기',()=>$('join').scrollIntoView()));$('hs').replaceChildren(...(okAcc()?B:[tryBtn()].filter(Boolean)),...[acBox()].filter(Boolean));{const o=$('new').querySelector('.adm');if(o)o.remove();if(ACC.adm)$('new').firstElementChild.after(adminBox());}
  const Q=[];if(T&&!tClosed(T))Q.push(['1,000원 승무패','14경기 모두 단식','toto',()=>{MK.amt=1000;}],['8,000원 승무패','헷갈리는 경기는 복수로','toto',()=>{MK.amt=8000;}],['16,000원 승무패','복수·트리플 넉넉하게','toto',()=>{MK.amt=16000;}]);
- if(P&&left>2)Q.push(['안전하게 두 경기','승부식 5,000원','proto',()=>{PM.amt=5000;PM.ty='safe';PM.fold=2;}],['만 원씩 세 장','승부식 30,000원','proto',()=>{PM.amt=30000;PM.cnt=3;}],['무잡이','승부식 무승부 조합 2,000원','proto',()=>{PM.amt=2000;PM.ty='draw';PM.fold=2;}]);
+ if(P&&left>2)Q.push(['안전하게 두 경기','승부식 5,000원','proto',()=>{PM.amt=5000;PM.ty='safe';PM.fold=2;}],['만 원씩 세 장','승부식 30,000원','proto',()=>{PM.amt=30000;PM.cnt=3;}]);
  $('hq').hidden=!Q.length||!okAcc();$('hq').querySelector('.sub').textContent=limOn()?'누르면 그대로 골라 드려요. 만들기는 다음 화면에서 눌러요.':'누르면 조합이 바로 나와요.';$('hqb').replaceChildren(...Q.map(([t,d,k,f])=>{const b=btn('',t,()=>start(k,f));b.append(E('small','',d));return b;}));}
 
 /* 저장: 이 휴대폰에만 남김. 결과는 AEGIS가 보낸 끝난 회차 점수(D.R)로 맞춰 봄 */
@@ -249,11 +272,3 @@ function banner(){const el=$('ban');if(!el)return;const w=window.BAN||'auto',L=b
  const tx=k==='b'&&L?{e:L[0].n+' 마감',h:'마감까지 '+(L[1]>=36e5?Math.floor(L[1]/36e5)+'시간 ':'')+Math.floor(L[1]%36e5/6e4)+'분',p:'AI가 '+L[0].m.length+'경기를 모두 살펴봤어요.',b:'이번 회차 조합 보기',s:'b'}:k==='c'?{e:'판매점에서',h:'가기 전에,\n화면 그대로 칠하세요',p:'AI 조합을 마킹 용지 순서 그대로 보여 드려요.',b:'조합 짜고 용지로 보기',s:'c'}:{e:'AI 승부사',h:'금액만 고르세요.\n조합은 AI가 짭니다.',p:'승무패 14경기 · 승부식 조합 · 판매점 용지 그대로',b:'AI에게 맡기기',s:'a'};
  const im=BIMG[tx.s],ic=E('div','bni');if(im){ic.className='bnim';const g=E('img');g.src=im;g.alt='';g.decoding='async';ic.append(g);}else ic.innerHTML=BSV[tx.s];const b=btn('cta bngo',D.ok?tx.b:'이용 안내 보기',()=>{if(!D.ok){const j=$('join');if(j)$('sc').scrollTop+=j.getBoundingClientRect().top-$('sc').getBoundingClientRect().top;return;}const T=D.toto&&D.toto[0],P=D.proto&&D.proto[0];if(T&&!tClosed(T))start('toto');else if(P&&P.m.some(m=>koOf(m)>nowT()))start('proto');else say('지금 열린 회차가 없어요. 새 회차가 나오면 여기에 올라와요.');});
  el.replaceChildren(E('div','bn bn'+tx.s+(im?' bimg':''),...(im?[ic]:[]),E('div','bnt',E('small','bne',tx.e),E('b','bnh',...tx.h.split('\n').flatMap((x,i)=>i?[E('br'),x]:[x]))),E('p','bnp',tx.p),...(im?[]:[ic]),b,E('p','bns','참고용이에요. 결과를 보장하지 않아요.')));}
-
-function home(){const q=MF.pass||{},k=!D.ok;$('join').hidden=!k;$('now').hidden=true;hero();if($('gores')){$('gores').hidden=!((D.X||[]).length||(D.R||[]).length);$('gores').onclick=()=>nav('res');}try{banner();}catch(e){console.warn(e);}$('nows').textContent=MF.lock?'코드 확인됨. 바로 볼 수 있어요.':'코드 없이 바로 볼 수 있어요.';
- $('nowb').replaceChildren(...(D.ok?[...D.toto.map(r=>[r,'toto']),...D.proto.map(r=>[r,'proto'])].map(([r,t],i)=>{const b=btn('cta'+(i?' o':''),r.n+' · '+r.m.length+'경기',()=>{ri[t]=D[t].indexOf(r);nav(t);});b.style.marginBottom='10px';return b;}):[]));if(D.ok&&!D.toto.length&&!D.proto.length)$('nows').textContent='지금 올라온 픽이 없어요. 새 회차가 나오면 여기에 올라와요.';
- const n=String(q.price||'').replace(/[^\d]/g,'');$('pp').textContent=n?(+n).toLocaleString():'';$('pb').textContent=(q.bank||'')+' · 예금주 '+(q.holder||'');$('pa').textContent=q.acct||'';const t=String(q.cs||'').replace(/[^\d]/g,'');$('tel').textContent=q.cs||'';$('tel').href='tel:'+t;$('sms').href='sms:'+t+(/iPhone|iPad|Mac/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent('[AI 승부사] '+(q.name||'이용권')+' 입금했습니다. 성함: ');}
-(async()=>{try{const r=await fetch('data/m.json',{cache:'no-store'});MF=await r.json();
- D=await part(MF.parts.find(q=>q.k==='W0').f,false);D.toto=[];D.proto=[];D.ok=false;if(!MF.lock)await openAll();else{let c=null;try{c=localStorage.getItem('tp_code');}catch(e){}if(c)await unlock(c,true);}
- setR('toto');home();nav('home');const t=new Date(MF.at);$('up').textContent='마지막 업데이트 '+t.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});}
- catch(e){console.error(e);$('new').replaceChildren(E('section','f',E('h1','','잠시 후 다시 열어 주세요'),E('p','','자료를 불러오지 못했어요.'),btn('cta','다시 열기',()=>location.reload())));}})();
